@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="en" class="dark antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="metaThemeColor" name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="USPS Pay" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" />
+  <link id="pwaFavicon" rel="icon" />
+  <title>USPS Pay &amp; Eval Tracker</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            usps: {
+              navy: '#004B87',
+              deep: '#003366',
+              blue: '#1D6FA5',
+              red: '#DA291C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      touch-action: manipulation;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col pb-24 sm:pb-10 transition-colors duration-200">
+
+  <!-- ==================== TOP APP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-usps-deep via-usps-navy to-slate-900 text-white shadow-lg border-b border-white/10 pt-safe">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6">
+      <div class="flex items-center justify-between gap-2 py-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0 shadow-inner">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">USPS Pay &amp; Eval Tracker</h1>
+            <p class="text-[11px] sm:text-xs text-blue-200/90 truncate">Route Evaluation, 40-Hr Rule &amp; Live Clock</p>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <!-- Live Active Shift Pill (visible across all tabs while punched in) -->
+          <button id="headerPunchPill" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 font-bold text-xs transition active:scale-95" title="Jump to active shift clock">
+            <span id="headerPunchDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="headerPunchTimer" class="font-mono tabular-nums">00:00:00</span>
+          </button>
+
+          <!-- Install App Button -->
+          <button id="btnInstallApp" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-semibold text-xs transition active:scale-95" title="Install App on Phone">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span class="hidden sm:inline">Install App</span>
+          </button>
+
+          <!-- Light / Dark Theme Toggle -->
+          <button id="btnThemeToggle" type="button" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white transition active:scale-95" aria-label="Toggle Light or Dark Mode" title="Toggle Light / Dark Mode">
+            <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Horizontal Tab Bar -->
+      <nav class="hidden sm:flex items-center gap-1.5 pb-2.5" aria-label="Desktop Navigation">
+        <button data-tab="dashboard" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="log" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>Log Shift</span>
+        </button>
+        <button data-tab="history" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+          <span>History</span>
+          <span id="badgeShiftCount" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 text-white">0</span>
+        </button>
+        <button data-tab="settings" type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <span>Settings &amp; Routes</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+
+      <!-- 1. LIVE PUNCH IN / PUNCH OUT TIME CLOCK CARD -->
+      <div id="punchClockCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="punchStatusIndicator" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Live Shift Time Clock</h2>
+            </div>
+            <span id="punchStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Off the Clock</span>
+          </div>
+
+          <!-- IDLE STATE: Route quick-select + Punch In -->
+          <div id="punchIdleView" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-7">
+                <label for="punchRouteSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Route for Today (optional — can pick later)</label>
+                <select id="punchRouteSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-usps-navy dark:focus:ring-blue-500">
+                  <option value="">-- Choose Route Later --</option>
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <button id="btnPunchIn" type="button" class="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <span>Punch In</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVE STATE: Live Timer + Break + Punch Out -->
+          <div id="punchActiveView" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Worked Shift Time</div>
+                <div id="punchLiveTimer" class="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums tracking-tight text-emerald-600 dark:text-emerald-400 mt-0.5">00:00:00</div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <span id="punchStartedAtLabel">Started --:--</span>
+                  <span>&bull;</span>
+                  <span id="punchBreakLabel">Unpaid Break: 0m</span>
+                </div>
+              </div>
+
+              <div class="sm:w-64">
+                <label for="punchActiveRouteSelect" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Active Route</label>
+                <select id="punchActiveRouteSelect" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="">-- Choose Route Later --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <button id="btnToggleBreak" type="button" class="py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span id="btnToggleBreakText">Start Break</span>
+              </button>
+              <button id="btnPunchOut" type="button" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition active:scale-95 flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" /></svg>
+                <span>Punch Out</span>
+              </button>
+              <button id="btnCancelPunch" type="button" class="col-span-2 sm:col-span-1 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs sm:text-sm transition active:scale-95">
+                Cancel Punch
+              </button>
+            </div>
+          </div>
+
+          <!-- ZERO-TYPING REVIEW BAR (after Punch Out) -->
+          <div id="punchReviewView" class="hidden space-y-4">
+            <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/70 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-usps-navy dark:text-blue-400">Shift Complete &mdash; Quick Review</span>
+                  <p id="reviewTimeRange" class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">--:-- to --:--</p>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Net Actual Hours</div>
+                  <div id="reviewNetHours" class="text-xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">0.00 hrs</div>
+                </div>
+              </div>
+
+              <!-- Quick Route & Eval Picker -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="reviewRouteSelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Saved Route</label>
+                  <select id="reviewRouteSelect" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">
+                    <option value="">-- Custom / Unassigned --</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="reviewRouteName" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Route Name</label>
+                  <input id="reviewRouteName" type="text" placeholder="e.g. Route 4" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="reviewEvalHours" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Eval Hrs</label>
+                    <input id="reviewEvalHours" type="number" step="0.01" min="0" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label for="reviewMiles" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">EMA Mi</label>
+                    <input id="reviewMiles" type="number" step="0.1" min="0" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Unpaid Break Buttons -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1">Unpaid Break:</span>
+                  <button data-review-break="0" type="button" class="review-break-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition">0m</button>
+                  <button data-review-break="15" type="button" class="review-break-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition">15m</button>
+                  <button data-review-break="30" type="button" class="review-break-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition">30m</button>
+                  <span id="reviewBreakExact" class="text-xs text-slate-500 dark:text-slate-400 ml-1"></span>
+                </div>
+                <span id="reviewRouteBadgePreview" class="text-xs font-bold"></span>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                <button id="btnSavePunchNow" type="button" class="sm:col-span-6 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+                  Save Shift Now
+                </button>
+                <button id="btnSendPunchToForm" type="button" class="sm:col-span-4 py-3 px-4 rounded-xl bg-usps-navy hover:bg-usps-deep text-white font-semibold text-xs sm:text-sm transition active:scale-95">
+                  Add Notes / Green Card
+                </button>
+                <button id="btnDiscardReview" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE BANNER (Shown when 0 shifts logged) -->
+      <div id="emptyStateBanner" class="hidden rounded-2xl bg-gradient-to-br from-usps-navy/10 via-blue-500/5 to-transparent dark:from-blue-950/50 dark:via-slate-900 dark:to-slate-900 border border-blue-200 dark:border-blue-900/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ready to track your routes &amp; evaluations</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Punch in above, log your first shift, or load a sample USPS workweek to explore charts and route badges.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="btnEmptyLoadSample" type="button" class="px-3.5 py-2 rounded-xl bg-usps-navy hover:bg-usps-deep text-white font-semibold text-xs transition active:scale-95">
+            Load Sample Week
+          </button>
+          <button id="btnEmptyLogShift" type="button" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition active:scale-95">
+            Log Shift
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. LIVE 40-HOUR USPS WORKWEEK PROGRESS CARD -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Current USPS Workweek (Sat&ndash;Fri)</h2>
+              <span id="currentWeekDateRange" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">--</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tracks actual hours worked toward the 40.00-hour USPS rural overtime threshold.</p>
+          </div>
+          <span id="weekPayModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
+            Evaluated Pay Mode
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="weekProgressBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-semibold text-slate-700 dark:text-slate-200">
+            Actual: <span id="weekActualHrs" class="text-blue-600 dark:text-blue-400 font-bold font-mono">0.00</span> / 40.00 hrs
+          </div>
+          <div class="text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
+            <span>Evaluated: <strong id="weekEvalHrs" class="text-slate-800 dark:text-slate-200 font-mono">0.00 hrs</strong></span>
+            <span>&bull;</span>
+            <span id="weekRemainingText" class="font-semibold text-emerald-600 dark:text-emerald-400">40.00 hrs under 40</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. TIMEFRAME FILTER BAR & ROLE SUMMARY -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">Timeframe:</span>
+          <button data-filter="week" type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">Current Week</button>
+          <button data-filter="payperiod" type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">Pay Period</button>
+          <button data-filter="30days" type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">Last 30 Days</button>
+          <button data-filter="all" type="button" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">All Time</button>
+        </div>
+        <div id="dashboardRateSummary" class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          Role: <strong class="text-slate-800 dark:text-slate-200">RCA / PTF</strong> &bull; Base: <strong class="text-slate-800 dark:text-slate-200">$20.38/hr</strong>
+        </div>
+      </div>
+
+      <!-- 4. KPI CARDS GRID -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- KPI 1: Estimated Gross Pay -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Est. Gross Pay</span>
+            <span class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-extrabold text-sm">$</span>
+          </div>
+          <div id="kpiGrossPay" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">$0.00</div>
+          <div id="kpiGrossBreakdown" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Wages: $0.00 &bull; OT: $0.00 &bull; EMA: $0.00</div>
+        </div>
+
+        <!-- KPI 2: Effective Hourly Rate -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Effective Hourly</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-extrabold text-xs">/hr</span>
+          </div>
+          <div id="kpiEffectiveRate" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2 font-mono">$0.00/hr</div>
+          <div id="kpiEffectiveSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Wages + OT divided by actual hrs</div>
+        </div>
+
+        <!-- KPI 3: Eval vs Actual Hours -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Eval vs. Actual</span>
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+          </div>
+          <div id="kpiEvalVsActual" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">0.00 / 0.00</div>
+          <div id="kpiHoursSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">0 shifts &bull; 0.00h Green Card</div>
+        </div>
+
+        <!-- KPI 4: Avg Daily Variance -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg Daily Variance</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </span>
+          </div>
+          <div id="kpiAvgVariance" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2 font-mono">0.00 hrs</div>
+          <div id="kpiVarianceSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Beat eval (+) vs. over eval (&minus;)</div>
+        </div>
+      </div>
+
+      <!-- 5. INTERACTIVE CHARTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Evaluated vs. Actual Hours</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Comparison per shift in selected timeframe</p>
+            </div>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="hoursChart"></canvas>
+            <div id="hoursChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">Log a shift to see hours comparison</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Effective Hourly Rate &amp; Daily Pay</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Real hourly earnings vs. daily shift gross</p>
+            </div>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="rateChart"></canvas>
+            <div id="rateChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">Log a shift to see earnings trend</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. PER-ROUTE PERFORMANCE & AVG TIME SAVED TABLE -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Per-Route Performance &amp; Avg Time Saved</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Grouped by route for the selected timeframe</p>
+          </div>
+          <span id="routePerfCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 routes</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3 px-4 font-bold">Route</th>
+                <th class="py-3 px-3 font-bold text-center">Shifts</th>
+                <th class="py-3 px-3 font-bold text-right">Avg Eval</th>
+                <th class="py-3 px-3 font-bold text-right">Avg Actual</th>
+                <th class="py-3 px-3 font-bold text-right">Avg Saved/Day</th>
+                <th class="py-3 px-3 font-bold text-right">Total Saved</th>
+                <th class="py-3 px-4 font-bold text-right">Eff. Rate</th>
+              </tr>
+            </thead>
+            <tbody id="routePerformanceBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-slate-400 text-xs">No shifts recorded in this timeframe yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LOG SHIFT ==================== -->
+    <section id="tab-log" class="tab-panel hidden">
+      <div class="max-w-3xl mx-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3.5">
+          <div>
+            <h2 id="shiftFormTitle" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Log USPS Shift</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Pick a saved route to auto-fill its evaluation &amp; miles, or enter a new route.</p>
+          </div>
+          <button id="btnCancelEditShift" type="button" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form id="shiftForm" class="space-y-4">
+          <input type="hidden" id="editShiftId" value="" />
+
+          <!-- Row 1: Shift Date & Quick-Select Saved Route -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="shiftDate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Shift Date</label>
+              <input id="shiftDate" type="date" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="quickRouteSelect" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Quick-Select Saved Route</label>
+              <select id="quickRouteSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">-- Select Saved Route --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Route Name & Route Type -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-7">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="shiftRouteName" class="text-xs font-bold text-slate-700 dark:text-slate-300">Route Name / Number</label>
+                <span id="routeAutoFillBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto-filled</span>
+              </div>
+              <input id="shiftRouteName" type="text" required placeholder="e.g. Route 4, Aux 1, Parcel Run" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="sm:col-span-5">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="shiftRouteType" class="text-xs font-bold text-slate-700 dark:text-slate-300">Route Classification</label>
+                <span id="shiftRouteBadgePreview" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400">K</span>
+              </div>
+              <select id="shiftRouteType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="K">K Route (5 days/wk)</option>
+                <option value="J">J Route (5.5 days/wk)</option>
+                <option value="H">H Route (6 days/wk)</option>
+                <option value="Aux">Aux Route</option>
+                <option value="Hourly">Hourly / Parcel / Training</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 3: Time Entry Mode Toggle -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Actual Hours Entry Mode</span>
+              <div class="inline-flex rounded-xl bg-slate-200 dark:bg-slate-900 p-1">
+                <button id="modeClockBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Start / End Time</button>
+                <button id="modeDecimalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Decimal Hours</button>
+              </div>
+            </div>
+
+            <!-- Start / End Time Fields -->
+            <div id="clockEntryFields" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="shiftStartTime" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Start Time</label>
+                <input id="shiftStartTime" type="time" value="07:30" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label for="shiftEndTime" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">End Time</label>
+                <input id="shiftEndTime" type="time" value="15:00" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label for="shiftBreakMins" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Unpaid Break (mins)</label>
+                <input id="shiftBreakMins" type="number" min="0" max="240" step="1" value="30" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-900 dark:text-white" />
+              </div>
+              <div class="sm:col-span-3 flex items-center justify-between text-xs pt-0.5">
+                <span class="text-slate-500 dark:text-slate-400">Overnight shifts are calculated automatically.</span>
+                <span class="font-bold text-slate-800 dark:text-slate-100">Computed Actual: <span id="computedClockHours" class="text-blue-600 dark:text-blue-400 font-mono">7.00 hrs</span></span>
+              </div>
+            </div>
+
+            <!-- Direct Decimal Hours Field -->
+            <div id="decimalEntryFields" class="hidden">
+              <label for="shiftActualDecimal" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Net Actual Hours Worked (decimal, e.g. 6.75)</label>
+              <input id="shiftActualDecimal" type="number" step="0.01" min="0" max="24" placeholder="7.00" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white" />
+            </div>
+          </div>
+
+          <!-- Row 4: Evaluated Hours, Green Card Hours, EMA Miles -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="shiftEvalHours" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Daily Evaluated Hours</label>
+              <input id="shiftEvalHours" type="number" step="0.01" min="0" max="24" value="8.60" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <p id="evalHoursHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Daily eval for this route</p>
+            </div>
+            <div>
+              <label for="shiftGreenCard" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Green Card / Aux Hrs</label>
+              <input id="shiftGreenCard" type="number" step="0.01" min="0" max="24" value="0" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Express, parcel help, casing</p>
+            </div>
+            <div>
+              <label for="shiftMiles" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">EMA Miles (POV)</label>
+              <input id="shiftMiles" type="number" step="0.1" min="0" value="0" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <p id="emaInputHint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 if using USPS LLV/Metris</p>
+            </div>
+          </div>
+
+          <!-- Row 5: Notes -->
+          <div>
+            <label for="shiftNotes" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Notes (optional)</label>
+            <textarea id="shiftNotes" rows="2" placeholder="Heavy Amazon day, express run, second trip, etc." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <!-- Remember Route Checkbox -->
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 cursor-pointer">
+            <input id="rememberRouteCheckbox" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-usps-navy focus:ring-blue-500" />
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Remember this route's evaluated hours &amp; miles for next time
+              <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">Saves or updates this route in your Saved Routes list automatically.</span>
+            </span>
+          </label>
+
+          <!-- Submit Button -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button id="btnSubmitShift" type="submit" class="flex-1 py-3 px-6 rounded-xl bg-usps-navy hover:bg-usps-deep active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition">
+              Save Shift
+            </button>
+            <button id="btnResetShiftForm" type="button" class="py-3 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm transition">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SHIFT HISTORY ==================== -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Shift History</h2>
+          <p id="historySummarySubtitle" class="text-xs text-slate-500 dark:text-slate-400">0 total shifts logged</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+          <input id="historySearch" type="text" placeholder="Search route or notes..." class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="historyRouteFilter" class="rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">All Routes</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="historyList" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & SAVED ROUTES ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Pay Configuration Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">USPS Pay Settings</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Used to calculate evaluated pay, 40-hour overtime, and EMA.</p>
+          </div>
+
+          <form id="settingsForm" class="space-y-3.5">
+            <div>
+              <label for="settingRole" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Role / Craft Title</label>
+              <input id="settingRole" type="text" value="RCA / PTF" placeholder="e.g. RCA / PTF, Regular Rural Carrier" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="settingBaseRate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Base Hourly Rate ($)</label>
+                <input id="settingBaseRate" type="number" step="0.01" min="0" value="20.38" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label for="settingOtMult" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">OT Multiplier (x)</label>
+                <input id="settingOtMult" type="number" step="0.05" min="1" max="3" value="1.5" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="settingEmaMode" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">EMA Mode</label>
+                <select id="settingEmaMode" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                  <option value="per_mile">Per Mile ($/mi)</option>
+                  <option value="flat">Flat Daily Rate ($/day)</option>
+                </select>
+              </div>
+              <div>
+                <label id="settingEmaRateLabel" for="settingEmaRate" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">EMA Rate ($ / mile)</label>
+                <input id="settingEmaRate" type="number" step="0.005" min="0" value="0.985" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-mono text-slate-900 dark:text-white" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-usps-navy hover:bg-usps-deep text-white font-bold text-sm transition active:scale-95">
+              Save Pay Settings
+            </button>
+          </form>
+        </div>
+
+        <!-- Saved Routes Manager Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Saved Routes &amp; Evaluations</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Auto-fills daily eval, K/J/H class, and miles when logging.</p>
+            </div>
+            <button id="btnCancelEditRoute" type="button" class="hidden text-xs font-bold text-amber-600 dark:text-amber-400">Cancel Edit</button>
+          </div>
+
+          <form id="savedRouteForm" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+            <input type="hidden" id="editRouteId" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="srName" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Route Name</label>
+                <input id="srName" type="text" required placeholder="e.g. Route 4" class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="srType" class="text-[11px] font-bold text-slate-600 dark:text-slate-400">Class</label>
+                  <span id="srBadgePreview" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">43K</span>
+                </div>
+                <select id="srType" class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white">
+                  <option value="K">K (5 days/wk)</option>
+                  <option value="J">J (5.5 days/wk)</option>
+                  <option value="H">H (6 days/wk)</option>
+                  <option value="Aux">Aux</option>
+                  <option value="Hourly">Hourly</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="srEval" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Daily Eval Hrs</label>
+                <input id="srEval" type="number" step="0.01" min="0" value="8.60" class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white" />
+              </div>
+              <div>
+                <label for="srMiles" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Default Miles</label>
+                <input id="srMiles" type="number" step="0.1" min="0" value="0" class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 dark:text-white" />
+              </div>
+            </div>
+            <button id="btnSaveRouteSubmit" type="submit" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+              Add Saved Route
+            </button>
+          </form>
+
+          <div id="savedRoutesList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Management & Backups Card -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Data Tools &amp; Backups</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">All data stays stored locally on your device. Export a JSON backup before switching phones or clearing browser storage.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <button id="btnLoadSample" type="button" class="py-2.5 px-3.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 font-bold text-xs transition active:scale-95">
+            Load Sample Week
+          </button>
+          <button id="btnExportCsv" type="button" class="py-2.5 px-3.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition active:scale-95">
+            Export CSV
+          </button>
+          <button id="btnExportJson" type="button" class="py-2.5 px-3.5 rounded-xl bg-indigo-600/15 hover:bg-indigo-600/25 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 font-bold text-xs transition active:scale-95">
+            Export JSON Backup
+          </button>
+          <label class="py-2.5 px-3.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs text-center cursor-pointer transition active:scale-95">
+            Import JSON Backup
+            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btnClearAllData" type="button" class="py-2.5 px-3.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-rose-700 dark:text-rose-400 font-bold text-xs transition active:scale-95">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE FIXED BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe shadow-2xl" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-4 h-16">
+      <button data-tab="dashboard" type="button" class="mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        <span>Home</span>
+      </button>
+      <button data-tab="log" type="button" class="mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span>Log Shift</span>
+      </button>
+      <button data-tab="history" type="button" class="mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+          <span id="badgeShiftCountMobile" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-usps-navy dark:bg-blue-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span>History</span>
+      </button>
+      <button data-tab="settings" type="button" class="mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== INSTALL APP MODAL ==================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Install on Your Home Screen</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Launch full-screen with its own app icon and keep all shift data saved on your device.</p>
+        </div>
+        <button id="btnCloseInstallModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Native 1-Tap Install Prompt (visible on supported Android/Desktop Chrome) -->
+      <div id="nativeInstallBox" class="hidden p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+        <button id="btnTriggerNativeInstall" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+          Install App Now (1-Tap)
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+          <div class="font-bold text-slate-900 dark:text-white">Android (Google Chrome)</div>
+          <p>Open this page in <strong>Chrome</strong> &rarr; tap the <strong>&#8942;</strong> menu in the top-right corner &rarr; tap <strong>Add to Home screen</strong> &rarr; tap <strong>Install</strong> (or Add).</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+          <div class="font-bold text-slate-900 dark:text-white">iPhone (Safari)</div>
+          <p>Open this page in <strong>Safari</strong> &rarr; tap the <strong>Share</strong> icon (square with up arrow) &rarr; scroll down and tap <strong>Add to Home Screen</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">Tip: Avoid privacy browsers that auto-wipe cookies/storage on exit so your logged shifts and routes stay safe.</p>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL (No alert/confirm) ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Confirm Action</h3>
+      <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs sm:text-sm transition">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-16 sm:top-20 right-3.5 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- STORAGE KEYS & DEFAULTS --------------------
+      const STORAGE_KEYS = {
+        SHIFTS: 'usps_pay_tracker_shifts_v2',
+        ROUTES: 'usps_pay_tracker_routes_v2',
+        SETTINGS: 'usps_pay_tracker_settings_v2',
+        PUNCH: 'usps_pay_tracker_punch_v2',
+        THEME: 'usps_pay_tracker_theme_v2',
+      };
+
+      const DEFAULT_SETTINGS = {
+        role: 'RCA / PTF',
+        baseRate: 20.38,
+        otMultiplier: 1.5,
+        emaMode: 'per_mile', // 'per_mile' | 'flat'
+        emaRate: 0.985,
+      };
+
+      const DEFAULT_PUNCH = {
+        active: false,
+        startTimeIso: null,
+        routeId: '',
+        routeName: '',
+        routeType: 'K',
+        evalHours: 8.6,
+        miles: 0,
+        onBreak: false,
+        breakStartIso: null,
+        breakTotalMs: 0,
+        pendingReview: null,
+      };
+
+      // Anchor date for 2-week USPS Pay Period calculation (Saturday, Dec 27, 2025 = PP01 2026 start)
+      const PAY_PERIOD_ANCHOR = new Date(2025, 11, 27);
+
+      // -------------------- APPLICATION STATE --------------------
+      let shifts = [];
+      let savedRoutes = [];
+      let settings = Object.assign({}, DEFAULT_SETTINGS);
+      let punchState = Object.assign({}, DEFAULT_PUNCH);
+
+      let activeTab = 'dashboard';
+      let activeFilter = 'week'; // 'week' | 'payperiod' | '30days' | 'all'
+      let timeEntryMode = 'clock'; // 'clock' | 'decimal'
+      let hoursChartInstance = null;
+      let rateChartInstance = null;
+      let punchIntervalId = null;
+      let pendingConfirmCallback = null;
+      let deferredInstallPrompt = null;
+
+      // -------------------- SAFE HELPERS --------------------
+      function generateId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function safeNum(val, fallback) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : (fallback || 0);
+      }
+
+      function round2(n) {
+        return Math.round((safeNum(n, 0) + Number.EPSILON) * 100) / 100;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatCurrency(val) {
+        const n = safeNum(val, 0);
+        const sign = n < 0 ? '-' : '';
+        return sign + '$' + Math.abs(n).toFixed(2);
+      }
+
+      function formatDateLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseLocalDate(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return new Date();
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatShortDate(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+
+      function formatFullDate(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatTimeHHMM(dateObj) {
+        const hh = String(dateObj.getHours()).padStart(2, '0');
+        const mm = String(dateObj.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function formatTime12Hr(hhmm) {
+        if (!hhmm || hhmm.indexOf(':') === -1) return '--:--';
+        const parts = hhmm.split(':').map(Number);
+        let h = parts[0];
+        const m = String(parts[1]).padStart(2, '0');
+        const suffix = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return h + ':' + m + ' ' + suffix;
+      }
+
+      function formatDurationHMS(totalMs) {
+        const safeMs = Math.max(0, Math.floor(totalMs));
+        const totalSec = Math.floor(safeMs / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        return (
+          String(hrs).padStart(2, '0') +
+          ':' +
+          String(mins).padStart(2, '0') +
+          ':' +
+          String(secs).padStart(2, '0')
+        );
+      }
+
+      function computeClockHours(startHHMM, endHHMM, breakMins) {
+        if (!startHHMM || !endHHMM) return 0;
+        const s = startHHMM.split(':').map(Number);
+        const e = endHHMM.split(':').map(Number);
+        if (s.length < 2 || e.length < 2 || isNaN(s[0]) || isNaN(e[0])) return 0;
+        let startTotal = s[0] * 60 + s[1];
+        let endTotal = e[0] * 60 + e[1];
+        if (endTotal <= startTotal) {
+          endTotal += 24 * 60; // Overnight shift handling
+        }
+        const netMins = Math.max(0, endTotal - startTotal - Math.max(0, safeNum(breakMins, 0)));
+        return round2(netMins / 60);
+      }
+
+      // -------------------- USPS WORKWEEK & PAY PERIOD HELPERS --------------------
+      // USPS workweek runs Saturday (6) to Friday (5)
+      function getUspsWeekStart(dateStr) {
+        const d = parseLocalDate(dateStr);
+        const daysSinceSaturday = (d.getDay() + 1) % 7;
+        d.setDate(d.getDate() - daysSinceSaturday);
+        return formatDateLocal(d);
+      }
+
+      function getUspsWeekEnd(weekStartStr) {
+        const d = parseLocalDate(weekStartStr);
+        d.setDate(d.getDate() + 6);
+        return formatDateLocal(d);
+      }
+
+      function getUspsPayPeriodRange(dateStr) {
+        const d = parseLocalDate(dateStr);
+        const diffDays = Math.floor((d.getTime() - PAY_PERIOD_ANCHOR.getTime()) / 86400000);
+        const ppIndex = Math.floor(diffDays / 14);
+        const start = new Date(PAY_PERIOD_ANCHOR.getFullYear(), PAY_PERIOD_ANCHOR.getMonth(), PAY_PERIOD_ANCHOR.getDate() + ppIndex * 14);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 13);
+        return {
+          start: formatDateLocal(start),
+          end: formatDateLocal(end),
+        };
+      }
+
+      // -------------------- ROUTE BADGE HELPERS --------------------
+      function formatRouteBadge(routeType, dailyEval) {
+        const evalNum = safeNum(dailyEval, 0);
+        if (routeType === 'K') return evalNum > 0 ? Math.round(evalNum * 5) + 'K' : 'K';
+        if (routeType === 'J') return evalNum > 0 ? Math.round(evalNum * 5.5) + 'J' : 'J';
+        if (routeType === 'H') return evalNum > 0 ? Math.round(evalNum * 6) + 'H' : 'H';
+        if (routeType === 'Aux') return 'AUX';
+        return 'HRLY';
+      }
+
+      function getRouteBadgeClasses(routeType) {
+        switch (routeType) {
+          case 'K':
+            return 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30';
+          case 'J':
+            return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30';
+          case 'H':
+            return 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30';
+          case 'Aux':
+            return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30';
+          default:
+            return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30';
+        }
+      }
+
+      // -------------------- PWA MANIFEST & PNG ICON GENERATOR --------------------
+      function initPwaSupport() {
+        try {
+          // Draw crisp 512x512 app icon on offscreen canvas so Chrome & iOS Safari receive a valid PNG
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+
+          if (ctx) {
+            // Rounded navy background
+            ctx.fillStyle = '#004B87';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtle diagonal sheen
+            const grad = ctx.createLinearGradient(0, 0, 512, 512);
+            grad.addColorStop(0, '#005AA3');
+            grad.addColorStop(1, '#002C54');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Envelope outline
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 26;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.strokeRect(86, 138, 340, 236);
+
+            // Envelope flap
+            ctx.beginPath();
+            ctx.moveTo(96, 152);
+            ctx.lineTo(256, 272);
+            ctx.lineTo(416, 152);
+            ctx.stroke();
+
+            // Green live clock badge in bottom-right corner
+            ctx.beginPath();
+            ctx.arc(386, 366, 72, 0, Math.PI * 2);
+            ctx.fillStyle = '#10B981';
+            ctx.fill();
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = '#003366';
+            ctx.stroke();
+
+            // Clock hands
+            ctx.beginPath();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 16;
+            ctx.moveTo(386, 330);
+            ctx.lineTo(386, 368);
+            ctx.lineTo(414, 384);
+            ctx.stroke();
+
+            const pngDataUrl = canvas.toDataURL('image/png');
+            const appleIcon = document.getElementById('pwaAppleIcon');
+            const favicon = document.getElementById('pwaFavicon');
+            if (appleIcon) appleIcon.href = pngDataUrl;
+            if (favicon) favicon.href = pngDataUrl;
+
+            const startUrl = window.location.href.split('?')[0].split('#')[0];
+            const manifestObj = {
+              name: 'USPS Pay & Route Evaluation Tracker',
+              short_name: 'USPS Pay',
+              description: 'Track USPS rural hourly pay, route evaluations, K/J/H classifications, and live shift punches.',
+              start_url: startUrl,
+              display: 'standalone',
+              background_color: '#0f172a',
+              theme_color: '#004B87',
+              icons: [
+                {
+                  src: pngDataUrl,
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any maskable',
+                },
+              ],
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.getElementById('pwaManifestLink');
+            if (manifestLink) manifestLink.href = manifestUrl;
+          }
+        } catch (err) {
+          console.warn('PWA setup skipped:', err);
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const nativeBox = document.getElementById('nativeInstallBox');
+          if (nativeBox) nativeBox.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          const nativeBox = document.getElementById('nativeInstallBox');
+          if (nativeBox) nativeBox.classList.add('hidden');
+          showToast('USPS Pay Tracker installed to Home Screen!', 'success');
+        });
+      }
+
+      // -------------------- STORAGE LOAD / SAVE --------------------
+      function loadAllData() {
+        try {
+          const rawShifts = localStorage.getItem(STORAGE_KEYS.SHIFTS);
+          if (rawShifts) {
+            const parsed = JSON.parse(rawShifts);
+            if (Array.isArray(parsed)) shifts = parsed;
+          }
+        } catch (e) {
+          shifts = [];
+        }
+
+        try {
+          const rawRoutes = localStorage.getItem(STORAGE_KEYS.ROUTES);
+          if (rawRoutes) {
+            const parsed = JSON.parse(rawRoutes);
+            if (Array.isArray(parsed)) savedRoutes = parsed;
+          }
+        } catch (e) {
+          savedRoutes = [];
+        }
+
+        try {
+          const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (rawSettings) {
+            const parsed = JSON.parse(rawSettings);
+            if (parsed && typeof parsed === 'object') {
+              settings = Object.assign({}, DEFAULT_SETTINGS, parsed);
+            }
+          }
+        } catch (e) {
+          settings = Object.assign({}, DEFAULT_SETTINGS);
+        }
+
+        try {
+          const rawPunch = localStorage.getItem(STORAGE_KEYS.PUNCH);
+          if (rawPunch) {
+            const parsed = JSON.parse(rawPunch);
+            if (parsed && typeof parsed === 'object') {
+              punchState = Object.assign({}, DEFAULT_PUNCH, parsed);
+            }
+          }
+        } catch (e) {
+          punchState = Object.assign({}, DEFAULT_PUNCH);
+        }
+      }
+
+      function saveShifts() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SHIFTS, JSON.stringify(shifts));
+        } catch (e) {
+          showToast('Could not save shifts to device storage.', 'error');
+        }
+      }
+
+      function saveRoutes() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ROUTES, JSON.stringify(savedRoutes));
+        } catch (e) {
+          showToast('Could not save routes to device storage.', 'error');
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        } catch (e) {
+          showToast('Could not save settings.', 'error');
+        }
+      }
+
+      function savePunchState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PUNCH, JSON.stringify(punchState));
+        } catch (e) {
+          console.warn('Could not persist punch state:', e);
+        }
+      }
+
+      // -------------------- THEME HANDLING --------------------
+      function applyTheme(mode) {
+        const html = document.documentElement;
+        const isDark = mode !== 'light';
+        html.classList.toggle('dark', isDark);
+
+        const sun = document.getElementById('iconSun');
+        const moon = document.getElementById('iconMoon');
+        if (sun && moon) {
+          sun.classList.toggle('hidden', !isDark);
+          moon.classList.toggle('hidden', isDark);
+        }
+
+        const themeMeta = document.getElementById('metaThemeColor');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', isDark ? '#0f172a' : '#004B87');
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        } catch (e) {}
+
+        if (activeTab === 'dashboard') {
+          renderCharts();
+        }
+      }
+
+      function initTheme() {
+        let saved = 'dark';
+        try {
+          const val = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (val === 'light' || val === 'dark') saved = val;
+        } catch (e) {}
+        applyTheme(saved);
+      }
+
+      // -------------------- TOAST & CONFIRM MODAL --------------------
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const colorClasses =
+          type === 'error'
+            ? 'bg-rose-600 text-white border-rose-500'
+            : type === 'info'
+            ? 'bg-slate-800 text-white border-slate-700'
+            : 'bg-emerald-600 text-white border-emerald-500';
+
+        toast.className =
+          'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-0 opacity-100 ' +
+          colorClasses;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(function () {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 2800);
+      }
+
+      function openConfirmModal(title, message, okLabel, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        document.getElementById('btnConfirmOk').textContent = okLabel || 'Confirm';
+        pendingConfirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // -------------------- USPS 40-HOUR PAY ENGINE --------------------
+      function computeAllPayData() {
+        const baseRate = Math.max(0, safeNum(settings.baseRate, 20.38));
+        const otMult = Math.max(1, safeNum(settings.otMultiplier, 1.5));
+        const emaMode = settings.emaMode || 'per_mile';
+        const emaRate = Math.max(0, safeNum(settings.emaRate, 0.985));
+
+        // Group shifts into USPS Saturday-Friday workweeks
+        const weeksMap = {};
+        shifts.forEach(function (shift) {
+          const wkStart = getUspsWeekStart(shift.date);
+          if (!weeksMap[wkStart]) {
+            weeksMap[wkStart] = {
+              weekStart: wkStart,
+              weekEnd: getUspsWeekEnd(wkStart),
+              shifts: [],
+              totalActualHours: 0,
+              totalEvalPayHours: 0,
+              isOver40: false,
+              totalWages: 0,
+              totalOtPay: 0,
+              totalEma: 0,
+            };
+          }
+          weeksMap[wkStart].shifts.push(shift);
+        });
+
+        const enrichedById = {};
+
+        Object.keys(weeksMap).forEach(function (wkKey) {
+          const wk = weeksMap[wkKey];
+          // Sort chronologically within week for exact 40-hr OT attribution
+          wk.shifts.sort(function (a, b) {
+            if (a.date !== b.date) return a.date.localeCompare(b.date);
+            return (a.startTime || '').localeCompare(b.startTime || '');
+          });
+
+          let sumActual = 0;
+          let sumEvalPay = 0;
+          wk.shifts.forEach(function (s) {
+            const actual = Math.max(0, safeNum(s.actualHours, 0));
+            const gc = Math.max(0, safeNum(s.greenCardHours, 0));
+            const evalH = s.routeType === 'Hourly' ? actual : Math.max(0, safeNum(s.evalHours, 0));
+            sumActual += actual + gc;
+            sumEvalPay += evalH + gc;
+          });
+
+          wk.totalActualHours = round2(sumActual);
+          wk.totalEvalPayHours = round2(sumEvalPay);
+          wk.isOver40 = wk.totalActualHours > 40.0;
+
+          let runningActual = 0;
+
+          wk.shifts.forEach(function (s) {
+            const actual = Math.max(0, safeNum(s.actualHours, 0));
+            const gc = Math.max(0, safeNum(s.greenCardHours, 0));
+            const totalShiftActual = actual + gc;
+            const evalH = s.routeType === 'Hourly' ? actual : Math.max(0, safeNum(s.evalHours, 0));
+            const shiftEvalTotal = evalH + gc;
+            const miles = Math.max(0, safeNum(s.miles, 0));
+
+            let shiftEma = 0;
+            if (emaMode === 'flat') {
+              shiftEma = miles > 0 ? emaRate : 0;
+            } else {
+              shiftEma = miles * emaRate;
+            }
+            shiftEma = round2(shiftEma);
+
+            let shiftRegWages = 0;
+            let shiftOtPay = 0;
+            let shiftRegHrs = 0;
+            let shiftOtHrs = 0;
+
+            if (!wk.isOver40) {
+              // Evaluated Pay Mode (< 40.00 actual hrs)
+              shiftRegHrs = shiftEvalTotal;
+              shiftRegWages = round2(shiftEvalTotal * baseRate);
+            } else {
+              // Actual + 1.5x OT Mode (> 40.00 actual hrs)
+              const prev = runningActual;
+              const next = runningActual + totalShiftActual;
+              const regPortion = Math.max(0, Math.min(40, next) - Math.min(40, prev));
+              const otPortion = Math.max(0, totalShiftActual - regPortion);
+
+              shiftRegHrs = round2(regPortion);
+              shiftOtHrs = round2(otPortion);
+              shiftRegWages = round2(regPortion * baseRate);
+              shiftOtPay = round2(otPortion * baseRate * otMult);
+            }
+
+            runningActual += totalShiftActual;
+
+            const shiftGross = round2(shiftRegWages + shiftOtPay + shiftEma);
+            const effRate = totalShiftActual > 0 ? round2((shiftRegWages + shiftOtPay) / totalShiftActual) : 0;
+            const timeSaved = s.routeType === 'Hourly' ? 0 : round2(evalH - actual);
+
+            wk.totalWages = round2(wk.totalWages + shiftRegWages);
+            wk.totalOtPay = round2(wk.totalOtPay + shiftOtPay);
+            wk.totalEma = round2(wk.totalEma + shiftEma);
+
+            enrichedById[s.id] = {
+              shift: s,
+              weekStart: wk.weekStart,
+              weekEnd: wk.weekEnd,
+              isOver40: wk.isOver40,
+              actualTotal: round2(totalShiftActual),
+              evalTotal: round2(shiftEvalTotal),
+              evalRouteOnly: round2(evalH),
+              timeSaved: timeSaved,
+              regHours: shiftRegHrs,
+              otHours: shiftOtHrs,
+              wages: shiftRegWages,
+              otPay: shiftOtPay,
+              emaPay: shiftEma,
+              grossPay: shiftGross,
+              effectiveRate: effRate,
+              badge: formatRouteBadge(s.routeType, evalH),
+            };
+          });
+        });
+
+        return { weeksMap: weeksMap, enrichedById: enrichedById };
+      }
+
+      function getFilteredShifts() {
+        const todayStr = formatDateLocal(new Date());
+        if (activeFilter === 'all') return shifts.slice();
+
+        if (activeFilter === 'week') {
+          const wkStart = getUspsWeekStart(todayStr);
+          const wkEnd = getUspsWeekEnd(wkStart);
+          return shifts.filter(function (s) {
+            return s.date >= wkStart && s.date <= wkEnd;
+          });
+        }
+
+        if (activeFilter === 'payperiod') {
+          const pp = getUspsPayPeriodRange(todayStr);
+          return shifts.filter(function (s) {
+            return s.date >= pp.start && s.date <= pp.end;
+          });
+        }
+
+        if (activeFilter === '30days') {
+          const cutoff = new Date();
+          cutoff.setDate(cutoff.getDate() - 29);
+          const cutoffStr = formatDateLocal(cutoff);
+          return shifts.filter(function (s) {
+            return s.date >= cutoffStr;
+          });
+        }
+
+        return shifts.slice();
+      }
+
+      // -------------------- PUNCH CLOCK LOGIC --------------------
+      function getCurrentWorkedMs() {
+        if (!punchState.active || !punchState.startTimeIso) return 0;
+        const startMs = new Date(punchState.startTimeIso).getTime();
+        const nowMs = Date.now();
+        let breakMs = safeNum(punchState.breakTotalMs, 0);
+        if (punchState.onBreak && punchState.breakStartIso) {
+          breakMs += Math.max(0, nowMs - new Date(punchState.breakStartIso).getTime());
+        }
+        return Math.max(0, nowMs - startMs - breakMs);
+      }
+
+      function getCurrentBreakMs() {
+        let breakMs = safeNum(punchState.breakTotalMs, 0);
+        if (punchState.active && punchState.onBreak && punchState.breakStartIso) {
+          breakMs += Math.max(0, Date.now() - new Date(punchState.breakStartIso).getTime());
+        }
+        return Math.max(0, breakMs);
+      }
+
+      function updatePunchTimers() {
+        const headerPill = document.getElementById('headerPunchPill');
+        const headerTimer = document.getElementById('headerPunchTimer');
+        const headerDot = document.getElementById('headerPunchDot');
+
+        if (!punchState.active) {
+          if (headerPill) headerPill.classList.add('hidden');
+          return;
+        }
+
+        const workedMs = getCurrentWorkedMs();
+        const breakMins = Math.round(getCurrentBreakMs() / 60000);
+        const hms = formatDurationHMS(workedMs);
+
+        if (headerPill) headerPill.classList.remove('hidden');
+        if (headerTimer) headerTimer.textContent = (punchState.onBreak ? 'BRK ' : '') + hms;
+        if (headerDot) {
+          headerDot.className = punchState.onBreak
+            ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse'
+            : 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        }
+
+        const liveTimer = document.getElementById('punchLiveTimer');
+        const breakLabel = document.getElementById('punchBreakLabel');
+        if (liveTimer) liveTimer.textContent = hms;
+        if (breakLabel) {
+          breakLabel.textContent = punchState.onBreak
+            ? 'On Unpaid Break (' + breakMins + 'm so far)'
+            : 'Unpaid Break: ' + breakMins + 'm';
+        }
+      }
+
+      function ensurePunchTickerRunning() {
+        if (punchIntervalId) {
+          clearInterval(punchIntervalId);
+          punchIntervalId = null;
+        }
+        if (punchState.active) {
+          updatePunchTimers();
+          punchIntervalId = setInterval(updatePunchTimers, 1000);
+        } else {
+          updatePunchTimers();
+        }
+      }
+
+      function populateRouteDropdowns() {
+        const sortedRoutes = savedRoutes.slice().sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+
+        const dropdownIds = ['punchRouteSelect', 'punchActiveRouteSelect', 'reviewRouteSelect', 'quickRouteSelect'];
+        dropdownIds.forEach(function (id) {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          const prevVal = sel.value;
+          const placeholder =
+            id === 'quickRouteSelect'
+              ? '-- Select Saved Route --'
+              : id === 'reviewRouteSelect'
+              ? '-- Custom / Unassigned --'
+              : '-- Choose Route Later --';
+
+          sel.innerHTML = '<option value="">' + placeholder + '</option>';
+          sortedRoutes.forEach(function (r) {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            const badge = formatRouteBadge(r.routeType, r.evalHours);
+            opt.textContent = r.name + ' [' + badge + '] - ' + safeNum(r.evalHours, 0).toFixed(2) + 'h' + (r.defaultMiles > 0 ? ' (' + r.defaultMiles + ' mi)' : '');
+            sel.appendChild(opt);
+          });
+
+          if (prevVal && sortedRoutes.some(function (r) { return r.id === prevVal; })) {
+            sel.value = prevVal;
+          }
+        });
+
+        // History route filter
+        const histSel = document.getElementById('historyRouteFilter');
+        if (histSel) {
+          const prevHist = histSel.value;
+          const routeNamesSet = {};
+          shifts.forEach(function (s) {
+            if (s.routeName) routeNamesSet[s.routeName] = true;
+          });
+          savedRoutes.forEach(function (r) {
+            if (r.name) routeNamesSet[r.name] = true;
+          });
+          const names = Object.keys(routeNamesSet).sort();
+          histSel.innerHTML = '<option value="">All Routes</option>';
+          names.forEach(function (n) {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            histSel.appendChild(opt);
+          });
+          if (prevHist && names.indexOf(prevHist) !== -1) {
+            histSel.value = prevHist;
+          }
+        }
+      }
+
+      function renderPunchClock() {
+        const idleView = document.getElementById('punchIdleView');
+        const activeView = document.getElementById('punchActiveView');
+        const reviewView = document.getElementById('punchReviewView');
+        const indicator = document.getElementById('punchStatusIndicator');
+        const badge = document.getElementById('punchStatusBadge');
+
+        idleView.classList.add('hidden');
+        activeView.classList.add('hidden');
+        reviewView.classList.add('hidden');
+
+        if (punchState.active) {
+          activeView.classList.remove('hidden');
+          const startDate = new Date(punchState.startTimeIso);
+          document.getElementById('punchStartedAtLabel').textContent =
+            'Started ' + formatTime12Hr(formatTimeHHMM(startDate));
+          document.getElementById('punchActiveRouteSelect').value = punchState.routeId || '';
+
+          const breakBtn = document.getElementById('btnToggleBreak');
+          const breakBtnText = document.getElementById('btnToggleBreakText');
+
+          if (punchState.onBreak) {
+            indicator.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30';
+            badge.textContent = 'On Unpaid Break';
+            breakBtnText.textContent = 'End Break';
+            breakBtn.className = 'py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition active:scale-95 flex items-center justify-center gap-1.5';
+          } else {
+            indicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+            badge.textContent = 'Clocked In';
+            breakBtnText.textContent = 'Start Break';
+            breakBtn.className = 'py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-sm transition active:scale-95 flex items-center justify-center gap-1.5';
+          }
+          updatePunchTimers();
+        } else if (punchState.pendingReview) {
+          reviewView.classList.remove('hidden');
+          indicator.className = 'w-2.5 h-2.5 rounded-full bg-blue-500';
+          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/30';
+          badge.textContent = 'Ready to Save';
+          renderPunchReviewFields();
+        } else {
+          idleView.classList.remove('hidden');
+          indicator.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+          badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          badge.textContent = 'Off the Clock';
+        }
+      }
+
+      function renderPunchReviewFields() {
+        const rev = punchState.pendingReview;
+        if (!rev) return;
+
+        const netHrs = computeClockHours(rev.startTime, rev.endTime, rev.breakMinutes);
+        rev.actualHours = netHrs;
+
+        document.getElementById('reviewTimeRange').textContent =
+          formatShortDate(rev.date) + ' \u2022 ' + formatTime12Hr(rev.startTime) + ' \u2192 ' + formatTime12Hr(rev.endTime);
+        document.getElementById('reviewNetHours').textContent = netHrs.toFixed(2) + ' hrs';
+        document.getElementById('reviewRouteSelect').value = rev.routeId || '';
+        document.getElementById('reviewRouteName').value = rev.routeName || '';
+        document.getElementById('reviewEvalHours').value = safeNum(rev.evalHours, 0);
+        document.getElementById('reviewMiles').value = safeNum(rev.miles, 0);
+
+        document.querySelectorAll('.review-break-btn').forEach(function (btn) {
+          const val = Number(btn.dataset.reviewBreak);
+          const isSelected = Number(rev.breakMinutes) === val;
+          btn.className = isSelected
+            ? 'review-break-btn px-2.5 py-1 rounded-lg text-xs font-bold border bg-usps-navy text-white border-usps-navy transition'
+            : 'review-break-btn px-2.5 py-1 rounded-lg text-xs font-bold border bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        });
+
+        const exactEl = document.getElementById('reviewBreakExact');
+        if (rev.breakMinutes !== 0 && rev.breakMinutes !== 15 && rev.breakMinutes !== 30) {
+          exactEl.textContent = '(Tracked: ' + rev.breakMinutes + 'm)';
+        } else {
+          exactEl.textContent = '';
+        }
+
+        const badgeEl = document.getElementById('reviewRouteBadgePreview');
+        const bText = formatRouteBadge(rev.routeType || 'K', rev.evalHours);
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md ' + getRouteBadgeClasses(rev.routeType || 'K');
+        badgeEl.textContent = bText;
+      }
+
+      function handlePunchIn() {
+        const selId = document.getElementById('punchRouteSelect').value;
+        const found = savedRoutes.find(function (r) { return r.id === selId; });
+
+        punchState = {
+          active: true,
+          startTimeIso: new Date().toISOString(),
+          routeId: found ? found.id : '',
+          routeName: found ? found.name : '',
+          routeType: found ? found.routeType : 'K',
+          evalHours: found ? safeNum(found.evalHours, 8.6) : 8.6,
+          miles: found ? safeNum(found.defaultMiles, 0) : 0,
+          onBreak: false,
+          breakStartIso: null,
+          breakTotalMs: 0,
+          pendingReview: null,
+        };
+        savePunchState();
+        renderPunchClock();
+        ensurePunchTickerRunning();
+        showToast('Punched in! Timer is running.', 'success');
+      }
+
+      function handleToggleBreak() {
+        if (!punchState.active) return;
+        const now = new Date();
+        if (!punchState.onBreak) {
+          punchState.onBreak = true;
+          punchState.breakStartIso = now.toISOString();
+          showToast('Unpaid break started.', 'info');
+        } else {
+          if (punchState.breakStartIso) {
+            punchState.breakTotalMs = safeNum(punchState.breakTotalMs, 0) + Math.max(0, now.getTime() - new Date(punchState.breakStartIso).getTime());
+          }
+          punchState.onBreak = false;
+          punchState.breakStartIso = null;
+          showToast('Break ended. Back on worked time.', 'success');
+        }
+        savePunchState();
+        renderPunchClock();
+      }
+
+      function handlePunchOut() {
+        if (!punchState.active) return;
+        const now = new Date();
+        // Close out open break if punched out while on break
+        if (punchState.onBreak && punchState.breakStartIso) {
+          punchState.breakTotalMs = safeNum(punchState.breakTotalMs, 0) + Math.max(0, now.getTime() - new Date(punchState.breakStartIso).getTime());
+        }
+
+        const startDate = new Date(punchState.startTimeIso);
+        const startHHMM = formatTimeHHMM(startDate);
+        const endHHMM = formatTimeHHMM(now);
+        const trackedBreakMins = Math.round(safeNum(punchState.breakTotalMs, 0) / 60000);
+        const netHours = computeClockHours(startHHMM, endHHMM, trackedBreakMins);
+
+        punchState.pendingReview = {
+          date: formatDateLocal(startDate),
+          startTime: startHHMM,
+          endTime: endHHMM,
+          breakMinutes: trackedBreakMins,
+          actualHours: netHours,
+          routeId: punchState.routeId || '',
+          routeName: punchState.routeName || '',
+          routeType: punchState.routeType || 'K',
+          evalHours: safeNum(punchState.evalHours, 8.6),
+          miles: safeNum(punchState.miles, 0),
+        };
+        punchState.active = false;
+        punchState.onBreak = false;
+        punchState.breakStartIso = null;
+        punchState.breakTotalMs = 0;
+
+        savePunchState();
+        ensurePunchTickerRunning();
+        renderPunchClock();
+        showToast('Punched out! Review and save your shift.', 'info');
+      }
+
+      function handleSavePunchNow() {
+        const rev = punchState.pendingReview;
+        if (!rev) return;
+
+        const routeName = document.getElementById('reviewRouteName').value.trim() || 'Unassigned Route';
+        const evalHours = Math.max(0, safeNum(document.getElementById('reviewEvalHours').value, 0));
+        const miles = Math.max(0, safeNum(document.getElementById('reviewMiles').value, 0));
+        const routeType = rev.routeType || 'K';
+        const actualHours = computeClockHours(rev.startTime, rev.endTime, rev.breakMinutes);
+
+        const newShift = {
+          id: generateId('shf'),
+          date: rev.date,
+          routeName: routeName,
+          routeType: routeType,
+          entryMode: 'clock',
+          startTime: rev.startTime,
+          endTime: rev.endTime,
+          breakMinutes: rev.breakMinutes,
+          actualHours: actualHours,
+          evalHours: routeType === 'Hourly' ? actualHours : evalHours,
+          greenCardHours: 0,
+          miles: miles,
+          notes: '',
+        };
+
+        shifts.push(newShift);
+        saveShifts();
+
+        // Remember route automatically if named
+        if (routeName !== 'Unassigned Route') {
+          upsertSavedRoute(routeName, routeType, newShift.evalHours, miles);
+        }
+
+        punchState = Object.assign({}, DEFAULT_PUNCH);
+        savePunchState();
+        renderPunchClock();
+        renderAll();
+        showToast('Shift saved (' + actualHours.toFixed(2) + ' actual hrs)!', 'success');
+      }
+
+      function handleSendPunchToForm() {
+        const rev = punchState.pendingReview;
+        if (!rev) return;
+
+        resetShiftForm();
+        document.getElementById('shiftDate').value = rev.date;
+        document.getElementById('shiftRouteName').value = document.getElementById('reviewRouteName').value.trim();
+        document.getElementById('shiftRouteType').value = rev.routeType || 'K';
+        document.getElementById('quickRouteSelect').value = rev.routeId || '';
+        setTimeEntryMode('clock');
+        document.getElementById('shiftStartTime').value = rev.startTime;
+        document.getElementById('shiftEndTime').value = rev.endTime;
+        document.getElementById('shiftBreakMins').value = rev.breakMinutes;
+        document.getElementById('shiftEvalHours').value = safeNum(document.getElementById('reviewEvalHours').value, 0);
+        document.getElementById('shiftMiles').value = safeNum(document.getElementById('reviewMiles').value, 0);
+        updateShiftFormComputed();
+
+        punchState = Object.assign({}, DEFAULT_PUNCH);
+        savePunchState();
+        renderPunchClock();
+        switchTab('log');
+        showToast('Punched times loaded into Log Shift form.', 'info');
+      }
+
+      // -------------------- SAVED ROUTES HELPERS --------------------
+      function upsertSavedRoute(name, routeType, evalHours, defaultMiles) {
+        const cleanName = (name || '').trim();
+        if (!cleanName) return;
+        const lower = cleanName.toLowerCase();
+        const existing = savedRoutes.find(function (r) {
+          return r.name.toLowerCase() === lower;
+        });
+
+        if (existing) {
+          existing.name = cleanName;
+          existing.routeType = routeType;
+          existing.evalHours = round2(evalHours);
+          existing.defaultMiles = round2(defaultMiles);
+        } else {
+          savedRoutes.push({
+            id: generateId('rte'),
+            name: cleanName,
+            routeType: routeType,
+            evalHours: round2(evalHours),
+            defaultMiles: round2(defaultMiles),
+          });
+        }
+        saveRoutes();
+        populateRouteDropdowns();
+        renderSavedRoutesList();
+      }
+
+      function findSavedRouteByName(name) {
+        const clean = (name || '').trim().toLowerCase();
+        if (!clean) return null;
+        return (
+          savedRoutes.find(function (r) {
+            return r.name.toLowerCase() === clean;
+          }) || null
+        );
+      }
+
+      // -------------------- SHIFT FORM LOGIC --------------------
+      function setTimeEntryMode(mode) {
+        timeEntryMode = mode === 'decimal' ? 'decimal' : 'clock';
+        const clockBtn = document.getElementById('modeClockBtn');
+        const decBtn = document.getElementById('modeDecimalBtn');
+        const clockFields = document.getElementById('clockEntryFields');
+        const decFields = document.getElementById('decimalEntryFields');
+
+        if (timeEntryMode === 'clock') {
+          clockBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-usps-navy dark:text-white shadow-sm transition';
+          decBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition';
+          clockFields.classList.remove('hidden');
+          decFields.classList.add('hidden');
+        } else {
+          decBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-usps-navy dark:text-white shadow-sm transition';
+          clockBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition';
+          decFields.classList.remove('hidden');
+          clockFields.classList.add('hidden');
+        }
+        updateShiftFormComputed();
+      }
+
+      function updateShiftFormComputed() {
+        const startT = document.getElementById('shiftStartTime').value;
+        const endT = document.getElementById('shiftEndTime').value;
+        const brk = safeNum(document.getElementById('shiftBreakMins').value, 0);
+        const computed = computeClockHours(startT, endT, brk);
+        document.getElementById('computedClockHours').textContent = computed.toFixed(2) + ' hrs';
+
+        const rType = document.getElementById('shiftRouteType').value;
+        const evalInput = document.getElementById('shiftEvalHours');
+        const evalHint = document.getElementById('evalHoursHint');
+        const badgeEl = document.getElementById('shiftRouteBadgePreview');
+
+        if (rType === 'Hourly') {
+          evalInput.disabled = true;
+          evalInput.classList.add('opacity-50');
+          evalHint.textContent = 'Hourly shifts pay actual hours worked';
+        } else {
+          evalInput.disabled = false;
+          evalInput.classList.remove('opacity-50');
+          const wkMult = rType === 'K' ? 5 : rType === 'J' ? 5.5 : rType === 'H' ? 6 : 0;
+          evalHint.textContent = wkMult > 0 ? 'Weekly eval: ~' + round2(safeNum(evalInput.value, 0) * wkMult).toFixed(1) + ' hrs/wk' : 'Daily auxiliary evaluation';
+        }
+
+        const badge = formatRouteBadge(rType, evalInput.value);
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md ' + getRouteBadgeClasses(rType);
+        badgeEl.textContent = badge;
+      }
+
+      function applySavedRouteToShiftForm(route) {
+        if (!route) return;
+        document.getElementById('shiftRouteName').value = route.name;
+        document.getElementById('shiftRouteType').value = route.routeType || 'K';
+        document.getElementById('shiftEvalHours').value = safeNum(route.evalHours, 0);
+        document.getElementById('shiftMiles').value = safeNum(route.defaultMiles, 0);
+        document.getElementById('quickRouteSelect').value = route.id;
+
+        const badge = document.getElementById('routeAutoFillBadge');
+        badge.textContent = 'Auto-filled (' + formatRouteBadge(route.routeType, route.evalHours) + ')';
+        badge.classList.remove('hidden');
+        updateShiftFormComputed();
+      }
+
+      function resetShiftForm() {
+        document.getElementById('editShiftId').value = '';
+        document.getElementById('shiftFormTitle').textContent = 'Log USPS Shift';
+        document.getElementById('btnSubmitShift').textContent = 'Save Shift';
+        document.getElementById('btnCancelEditShift').classList.add('hidden');
+        document.getElementById('shiftDate').value = formatDateLocal(new Date());
+        document.getElementById('quickRouteSelect').value = '';
+        document.getElementById('shiftRouteName').value = '';
+        document.getElementById('shiftRouteType').value = 'K';
+        document.getElementById('shiftStartTime').value = '07:30';
+        document.getElementById('shiftEndTime').value = '15:00';
+        document.getElementById('shiftBreakMins').value = '30';
+        document.getElementById('shiftActualDecimal').value = '';
+        document.getElementById('shiftEvalHours').value = '8.60';
+        document.getElementById('shiftGreenCard').value = '0';
+        document.getElementById('shiftMiles').value = '0';
+        document.getElementById('shiftNotes').value = '';
+        document.getElementById('rememberRouteCheckbox').checked = true;
+        document.getElementById('routeAutoFillBadge').classList.add('hidden');
+        setTimeEntryMode('clock');
+        updateShiftFormComputed();
+      }
+
+      function loadShiftIntoFormForEdit(shiftId) {
+        const s = shifts.find(function (item) { return item.id === shiftId; });
+        if (!s) return;
+
+        document.getElementById('editShiftId').value = s.id;
+        document.getElementById('shiftFormTitle').textContent = 'Edit Shift (' + formatShortDate(s.date) + ')';
+        document.getElementById('btnSubmitShift').textContent = 'Update Shift';
+        document.getElementById('btnCancelEditShift').classList.remove('hidden');
+
+        document.getElementById('shiftDate').value = s.date;
+        document.getElementById('shiftRouteName').value = s.routeName || '';
+        document.getElementById('shiftRouteType').value = s.routeType || 'K';
+        document.getElementById('shiftEvalHours').value = safeNum(s.evalHours, 0);
+        document.getElementById('shiftGreenCard').value = safeNum(s.greenCardHours, 0);
+        document.getElementById('shiftMiles').value = safeNum(s.miles, 0);
+        document.getElementById('shiftNotes').value = s.notes || '';
+        document.getElementById('routeAutoFillBadge').classList.add('hidden');
+
+        const matched = findSavedRouteByName(s.routeName);
+        document.getElementById('quickRouteSelect').value = matched ? matched.id : '';
+
+        if (s.entryMode === 'decimal' || !s.startTime || !s.endTime) {
+          setTimeEntryMode('decimal');
+          document.getElementById('shiftActualDecimal').value = safeNum(s.actualHours, 0);
+        } else {
+          setTimeEntryMode('clock');
+          document.getElementById('shiftStartTime').value = s.startTime;
+          document.getElementById('shiftEndTime').value = s.endTime;
+          document.getElementById('shiftBreakMins').value = safeNum(s.breakMinutes, 0);
+        }
+
+        updateShiftFormComputed();
+        switchTab('log');
+      }
+
+      // -------------------- RENDERING: DASHBOARD, CHARTS, TABLES, HISTORY --------------------
+      function renderAll() {
+        const payData = computeAllPayData();
+
+        // Update shift count badges & empty banner
+        document.getElementById('badgeShiftCount').textContent = shifts.length;
+        const mobileBadge = document.getElementById('badgeShiftCountMobile');
+        if (mobileBadge) {
+          mobileBadge.textContent = shifts.length;
+          mobileBadge.classList.toggle('hidden', shifts.length === 0);
+        }
+        document.getElementById('emptyStateBanner').classList.toggle('hidden', shifts.length > 0);
+
+        // Update Settings summary line on dashboard
+        const emaLabel =
+          settings.emaMode === 'flat'
+            ? formatCurrency(settings.emaRate) + '/day EMA'
+            : '$' + safeNum(settings.emaRate, 0.985).toFixed(3) + '/mi EMA';
+        document.getElementById('dashboardRateSummary').innerHTML =
+          'Role: <strong class="text-slate-800 dark:text-slate-200">' +
+          escapeHtml(settings.role || 'RCA / PTF') +
+          '</strong> &bull; Base: <strong class="text-slate-800 dark:text-slate-200">' +
+          formatCurrency(settings.baseRate) +
+          '/hr</strong> &bull; ' +
+          escapeHtml(emaLabel);
+
+        renderCurrentWorkweekCard(payData.weeksMap);
+        renderKpisAndRoutePerformance(payData.enrichedById);
+        renderHistoryList(payData.enrichedById);
+        populateRouteDropdowns();
+        renderSavedRoutesList();
+
+        if (activeTab === 'dashboard') {
+          renderCharts(payData.enrichedById);
+        }
+      }
+
+      function renderCurrentWorkweekCard(weeksMap) {
+        const todayStr = formatDateLocal(new Date());
+        const wkStart = getUspsWeekStart(todayStr);
+        const wkEnd = getUspsWeekEnd(wkStart);
+        const wk = weeksMap[wkStart] || {
+          totalActualHours: 0,
+          totalEvalPayHours: 0,
+          isOver40: false,
+        };
+
+        document.getElementById('currentWeekDateRange').textContent =
+          formatShortDate(wkStart) + ' \u2013 ' + formatShortDate(wkEnd);
+        document.getElementById('weekActualHrs').textContent = wk.totalActualHours.toFixed(2);
+        document.getElementById('weekEvalHrs').textContent = wk.totalEvalPayHours.toFixed(2) + ' hrs';
+
+        const pct = Math.min(100, (wk.totalActualHours / 40) * 100);
+        const bar = document.getElementById('weekProgressBar');
+        const modeBadge = document.getElementById('weekPayModeBadge');
+        const remEl = document.getElementById('weekRemainingText');
+
+        bar.style.width = pct.toFixed(1) + '%';
+
+        if (wk.isOver40) {
+          const otHrs = round2(wk.totalActualHours - 40);
+          bar.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500';
+          modeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400';
+          modeBadge.textContent = 'Actual + ' + safeNum(settings.otMultiplier, 1.5) + 'x OT Mode';
+          remEl.className = 'font-bold text-rose-600 dark:text-rose-400';
+          remEl.textContent = '+' + otHrs.toFixed(2) + ' hrs OT over 40';
+        } else {
+          const rem = round2(Math.max(0, 40 - wk.totalActualHours));
+          if (wk.totalActualHours >= 35) {
+            bar.className = 'h-full rounded-full bg-gradient-to-r from-blue-500 to-amber-500 transition-all duration-500';
+          } else {
+            bar.className = 'h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-500';
+          }
+          modeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400';
+          modeBadge.textContent = 'Evaluated Pay Mode';
+          remEl.className = 'font-semibold text-emerald-600 dark:text-emerald-400';
+          remEl.textContent = rem.toFixed(2) + ' hrs under 40';
+        }
+      }
+
+      function renderKpisAndRoutePerformance(enrichedById) {
+        const filtered = getFilteredShifts();
+
+        let sumWages = 0;
+        let sumOt = 0;
+        let sumEma = 0;
+        let sumActual = 0;
+        let sumEval = 0;
+        let sumGreenCard = 0;
+        let evalShiftCount = 0;
+        let sumVariance = 0;
+
+        // Per-route aggregation map
+        const routeStats = {};
+
+        filtered.forEach(function (s) {
+          const info = enrichedById[s.id];
+          if (!info) return;
+
+          sumWages += info.wages;
+          sumOt += info.otPay;
+          sumEma += info.emaPay;
+          sumActual += info.actualTotal;
+          sumEval += info.evalTotal;
+          sumGreenCard += safeNum(s.greenCardHours, 0);
+
+          if (s.routeType !== 'Hourly') {
+            evalShiftCount += 1;
+            sumVariance += info.timeSaved;
+          }
+
+          const key = (s.routeName || 'Unassigned').trim();
+          if (!routeStats[key]) {
+            routeStats[key] = {
+              routeName: key,
+              routeType: s.routeType || 'K',
+              latestEval: info.evalRouteOnly,
+              count: 0,
+              sumEval: 0,
+              sumActualRoute: 0,
+              sumActualTotal: 0,
+              sumSaved: 0,
+              sumWagesAndOt: 0,
+            };
+          }
+          const rs = routeStats[key];
+          rs.count += 1;
+          rs.routeType = s.routeType || rs.routeType;
+          rs.latestEval = info.evalRouteOnly;
+          rs.sumEval += info.evalRouteOnly;
+          rs.sumActualRoute += safeNum(s.actualHours, 0);
+          rs.sumActualTotal += info.actualTotal;
+          rs.sumSaved += info.timeSaved;
+          rs.sumWagesAndOt += info.wages + info.otPay;
+        });
+
+        const totalGross = round2(sumWages + sumOt + sumEma);
+        const effHourly = sumActual > 0 ? round2((sumWages + sumOt) / sumActual) : 0;
+        const effWithEma = sumActual > 0 ? round2(totalGross / sumActual) : 0;
+        const avgDailyVar = evalShiftCount > 0 ? round2(sumVariance / evalShiftCount) : 0;
+
+        // KPI 1
+        document.getElementById('kpiGrossPay').textContent = formatCurrency(totalGross);
+        document.getElementById('kpiGrossBreakdown').textContent =
+          'Wages: ' + formatCurrency(sumWages) + ' \u2022 OT: ' + formatCurrency(sumOt) + ' \u2022 EMA: ' + formatCurrency(sumEma);
+
+        // KPI 2
+        document.getElementById('kpiEffectiveRate').textContent = formatCurrency(effHourly) + '/hr';
+        document.getElementById('kpiEffectiveSub').textContent =
+          sumEma > 0
+            ? 'With EMA: ' + formatCurrency(effWithEma) + '/hr'
+            : 'Wages + OT divided by actual hrs';
+
+        // KPI 3
+        document.getElementById('kpiEvalVsActual').textContent = sumEval.toFixed(2) + ' / ' + sumActual.toFixed(2);
+        document.getElementById('kpiHoursSub').textContent =
+          filtered.length + (filtered.length === 1 ? ' shift' : ' shifts') + ' \u2022 ' + sumGreenCard.toFixed(2) + 'h Green Card';
+
+        // KPI 4
+        const varEl = document.getElementById('kpiAvgVariance');
+        const varPrefix = avgDailyVar > 0 ? '+' : '';
+        varEl.textContent = varPrefix + avgDailyVar.toFixed(2) + ' hrs';
+        varEl.className =
+          'text-2xl sm:text-3xl font-extrabold mt-2 font-mono ' +
+          (avgDailyVar > 0
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : avgDailyVar < 0
+            ? 'text-rose-600 dark:text-rose-400'
+            : 'text-slate-900 dark:text-white');
+        document.getElementById('kpiVarianceSub').textContent =
+          evalShiftCount > 0
+            ? 'Total saved: ' + (sumVariance >= 0 ? '+' : '') + sumVariance.toFixed(2) + ' hrs across ' + evalShiftCount + ' eval shifts'
+            : 'Beat eval (+) vs. over eval (\u2212)';
+
+        // Render Per-Route Performance Table
+        const rows = Object.keys(routeStats).map(function (k) {
+          const r = routeStats[k];
+          return {
+            routeName: r.routeName,
+            routeType: r.routeType,
+            badge: formatRouteBadge(r.routeType, r.sumEval / r.count),
+            count: r.count,
+            avgEval: round2(r.sumEval / r.count),
+            avgActual: round2(r.sumActualRoute / r.count),
+            avgSaved: round2(r.sumSaved / r.count),
+            totalSaved: round2(r.sumSaved),
+            effRate: r.sumActualTotal > 0 ? round2(r.sumWagesAndOt / r.sumActualTotal) : 0,
+          };
+        });
+
+        rows.sort(function (a, b) {
+          return b.avgSaved - a.avgSaved;
+        });
+
+        document.getElementById('routePerfCount').textContent =
+          rows.length + (rows.length === 1 ? ' route' : ' routes');
+
+        const tbody = document.getElementById('routePerformanceBody');
+        if (rows.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">No shifts recorded in this timeframe yet.</td></tr>';
+          return;
+        }
+
+        // Determine best avg saved route (only highlight if > 0)
+        const topAvgSaved = rows[0].avgSaved > 0 ? rows[0].avgSaved : null;
+
+        tbody.innerHTML = rows
+          .map(function (r, idx) {
+            const isBest = topAvgSaved !== null && idx === 0;
+            const savedClass =
+              r.avgSaved > 0
+                ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                : r.avgSaved < 0
+                ? 'text-rose-600 dark:text-rose-400 font-bold'
+                : 'text-slate-500';
+            const avgPrefix = r.avgSaved > 0 ? '+' : '';
+            const totPrefix = r.totalSaved > 0 ? '+' : '';
+
+            return (
+              '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">' +
+              '<td class="py-3 px-4">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="font-bold text-slate-900 dark:text-white">' + escapeHtml(r.routeName) + '</span>' +
+              '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + getRouteBadgeClasses(r.routeType) + '">' + escapeHtml(r.badge) + '</span>' +
+              (isBest
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">Best Avg Saved</span>'
+                : '') +
+              '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 text-center font-semibold text-slate-700 dark:text-slate-300">' + r.count + '</td>' +
+              '<td class="py-3 px-3 text-right font-mono text-slate-700 dark:text-slate-300">' + r.avgEval.toFixed(2) + 'h</td>' +
+              '<td class="py-3 px-3 text-right font-mono text-slate-700 dark:text-slate-300">' + r.avgActual.toFixed(2) + 'h</td>' +
+              '<td class="py-3 px-3 text-right font-mono ' + savedClass + '">' + avgPrefix + r.avgSaved.toFixed(2) + 'h</td>' +
+              '<td class="py-3 px-3 text-right font-mono ' + savedClass + '">' + totPrefix + r.totalSaved.toFixed(2) + 'h</td>' +
+              '<td class="py-3 px-4 text-right font-mono font-bold text-blue-600 dark:text-blue-400">' + formatCurrency(r.effRate) + '/hr</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+      }
+
+      function renderCharts(precomputedEnriched) {
+        if (typeof Chart === 'undefined') return;
+
+        const enrichedById = precomputedEnriched || computeAllPayData().enrichedById;
+        const filtered = getFilteredShifts().sort(function (a, b) {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.startTime || '').localeCompare(b.startTime || '');
+        });
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#cbd5e1' : '#475569';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.25)';
+
+        const hoursEmpty = document.getElementById('hoursChartEmpty');
+        const rateEmpty = document.getElementById('rateChartEmpty');
+
+        if (hoursChartInstance) {
+          hoursChartInstance.destroy();
+          hoursChartInstance = null;
+        }
+        if (rateChartInstance) {
+          rateChartInstance.destroy();
+          rateChartInstance = null;
+        }
+
+        if (filtered.length === 0) {
+          hoursEmpty.classList.remove('hidden');
+          rateEmpty.classList.remove('hidden');
+          return;
+        }
+
+        hoursEmpty.classList.add('hidden');
+        rateEmpty.classList.add('hidden');
+
+        const labels = filtered.map(function (s) {
+          return formatShortDate(s.date) + ' (' + (s.routeName || 'Rt') + ')';
+        });
+        const evalData = filtered.map(function (s) {
+          return enrichedById[s.id] ? enrichedById[s.id].evalTotal : 0;
+        });
+        const actualData = filtered.map(function (s) {
+          return enrichedById[s.id] ? enrichedById[s.id].actualTotal : 0;
+        });
+        const effRateData = filtered.map(function (s) {
+          return enrichedById[s.id] ? enrichedById[s.id].effectiveRate : 0;
+        });
+        const grossData = filtered.map(function (s) {
+          return enrichedById[s.id] ? enrichedById[s.id].grossPay : 0;
+        });
+
+        const hoursCtx = document.getElementById('hoursChart').getContext('2d');
+        hoursChartInstance = new Chart(hoursCtx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Evaluated Hrs',
+                data: evalData,
+                backgroundColor: isDark ? 'rgba(59, 130, 246, 0.8)' : 'rgba(0, 75, 135, 0.85)',
+                borderRadius: 6,
+              },
+              {
+                label: 'Actual Hrs',
+                data: actualData,
+                backgroundColor: isDark ? 'rgba(16, 185, 129, 0.8)' : 'rgba(16, 185, 129, 0.85)',
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { size: 11, weight: '600' } },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { color: textColor, font: { size: 10 }, maxRotation: 35 },
+                grid: { display: false },
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: textColor, font: { size: 10 } },
+                grid: { color: gridColor },
+              },
+            },
+          },
+        });
+
+        const rateCtx = document.getElementById('rateChart').getContext('2d');
+        rateChartInstance = new Chart(rateCtx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                type: 'line',
+                label: 'Effective $/hr',
+                data: effRateData,
+                borderColor: '#10b981',
+                backgroundColor: '#10b981',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 4,
+                yAxisID: 'yRate',
+              },
+              {
+                type: 'bar',
+                label: 'Daily Gross ($)',
+                data: grossData,
+                backgroundColor: isDark ? 'rgba(99, 102, 241, 0.45)' : 'rgba(59, 130, 246, 0.35)',
+                borderColor: isDark ? 'rgba(129, 140, 248, 0.8)' : 'rgba(37, 99, 235, 0.7)',
+                borderWidth: 1,
+                borderRadius: 6,
+                yAxisID: 'yGross',
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { size: 11, weight: '600' } },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { color: textColor, font: { size: 10 }, maxRotation: 35 },
+                grid: { display: false },
+              },
+              yRate: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                ticks: {
+                  color: '#10b981',
+                  font: { size: 10 },
+                  callback: function (v) { return '$' + v; },
+                },
+                grid: { color: gridColor },
+              },
+              yGross: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                ticks: {
+                  color: textColor,
+                  font: { size: 10 },
+                  callback: function (v) { return '$' + v; },
+                },
+                grid: { display: false },
+              },
+            },
+          },
+        });
+      }
+
+      function renderHistoryList(precomputedEnriched) {
+        const enrichedById = precomputedEnriched || computeAllPayData().enrichedById;
+        const searchTerm = (document.getElementById('historySearch').value || '').trim().toLowerCase();
+        const routeFilter = document.getElementById('historyRouteFilter').value;
+
+        const filtered = shifts
+          .filter(function (s) {
+            if (routeFilter && s.routeName !== routeFilter) return false;
+            if (searchTerm) {
+              const hay = ((s.routeName || '') + ' ' + (s.notes || '') + ' ' + (s.date || '')).toLowerCase();
+              if (hay.indexOf(searchTerm) === -1) return false;
+            }
+            return true;
+          })
+          .sort(function (a, b) {
+            if (a.date !== b.date) return b.date.localeCompare(a.date);
+            return (b.startTime || '').localeCompare(a.startTime || '');
+          });
+
+        document.getElementById('historySummarySubtitle').textContent =
+          filtered.length + ' of ' + shifts.length + ' shifts shown';
+
+        const container = document.getElementById('historyList');
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-400">No shifts match your current filter.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map(function (s) {
+            const info = enrichedById[s.id];
+            const saved = info ? info.timeSaved : 0;
+            const savedBadge =
+              s.routeType === 'Hourly'
+                ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Hourly</span>'
+                : saved > 0
+                ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Saved +' + saved.toFixed(2) + 'h</span>'
+                : saved < 0
+                ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">Over ' + saved.toFixed(2) + 'h</span>'
+                : '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">On Eval</span>';
+
+            const timeDetail =
+              s.entryMode === 'clock' && s.startTime && s.endTime
+                ? formatTime12Hr(s.startTime) + ' \u2192 ' + formatTime12Hr(s.endTime) + (s.breakMinutes > 0 ? ' (' + s.breakMinutes + 'm brk)' : '')
+                : 'Manual decimal entry';
+
+            return (
+              '<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">' + escapeHtml(s.routeName || 'Unassigned') + '</span>' +
+              '<span class="text-[11px] font-bold px-2 py-0.5 rounded-md ' + getRouteBadgeClasses(s.routeType) + '">' + escapeHtml(info ? info.badge : 'K') + '</span>' +
+              savedBadge +
+              (info && info.isOver40 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">40+ OT Wk</span>' : '') +
+              '</div>' +
+              '<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">' + escapeHtml(formatFullDate(s.date)) + ' &bull; ' + escapeHtml(timeDetail) + '</div>' +
+              '</div>' +
+              '<div class="text-right">' +
+              '<div class="text-base sm:text-lg font-extrabold font-mono text-slate-900 dark:text-white">' + formatCurrency(info ? info.grossPay : 0) + '</div>' +
+              '<div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 font-mono">' + formatCurrency(info ? info.effectiveRate : 0) + '/hr eff.</div>' +
+              '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">' +
+              '<div><span class="text-slate-400 block text-[10px] uppercase">Eval Hrs</span><strong class="font-mono">' + safeNum(s.evalHours, 0).toFixed(2) + 'h</strong></div>' +
+              '<div><span class="text-slate-400 block text-[10px] uppercase">Actual Hrs</span><strong class="font-mono">' + safeNum(s.actualHours, 0).toFixed(2) + 'h</strong></div>' +
+              '<div><span class="text-slate-400 block text-[10px] uppercase">Green Card</span><strong class="font-mono">' + safeNum(s.greenCardHours, 0).toFixed(2) + 'h</strong></div>' +
+              '<div><span class="text-slate-400 block text-[10px] uppercase">EMA (' + safeNum(s.miles, 0) + ' mi)</span><strong class="font-mono">' + formatCurrency(info ? info.emaPay : 0) + '</strong></div>' +
+              '</div>' +
+              (s.notes ? '<p class="text-xs text-slate-600 dark:text-slate-300 italic">"' + escapeHtml(s.notes) + '"</p>' : '') +
+              '<div class="flex items-center justify-end gap-2 pt-0.5">' +
+              '<button data-edit-shift="' + escapeHtml(s.id) + '" type="button" class="btn-edit-shift px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 font-bold text-xs transition">Edit</button>' +
+              '<button data-delete-shift="' + escapeHtml(s.id) + '" type="button" class="btn-delete-shift px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs transition">Delete</button>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      // -------------------- SETTINGS & SAVED ROUTES UI --------------------
+      function populateSettingsForm() {
+        document.getElementById('settingRole').value = settings.role || 'RCA / PTF';
+        document.getElementById('settingBaseRate').value = safeNum(settings.baseRate, 20.38);
+        document.getElementById('settingOtMult').value = safeNum(settings.otMultiplier, 1.5);
+        document.getElementById('settingEmaMode').value = settings.emaMode || 'per_mile';
+        document.getElementById('settingEmaRate').value = safeNum(settings.emaRate, 0.985);
+        updateEmaLabel();
+      }
+
+      function updateEmaLabel() {
+        const mode = document.getElementById('settingEmaMode').value;
+        document.getElementById('settingEmaRateLabel').textContent =
+          mode === 'flat' ? 'Flat Daily EMA ($ / day)' : 'EMA Rate ($ / mile)';
+        document.getElementById('emaInputHint').textContent =
+          mode === 'flat' ? 'Enter > 0 miles to apply flat daily EMA' : '0 if using USPS LLV/Metris';
+      }
+
+      function updateSavedRouteBadgePreview() {
+        const rType = document.getElementById('srType').value;
+        const evalH = safeNum(document.getElementById('srEval').value, 0);
+        const badge = formatRouteBadge(rType, evalH);
+        const el = document.getElementById('srBadgePreview');
+        el.textContent = badge;
+        el.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md ' + getRouteBadgeClasses(rType);
+      }
+
+      function renderSavedRoutesList() {
+        const container = document.getElementById('savedRoutesList');
+        if (!container) return;
+
+        if (savedRoutes.length === 0) {
+          container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No saved routes yet. Add one above or log a shift!</div>';
+          return;
+        }
+
+        const sorted = savedRoutes.slice().sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+
+        container.innerHTML = sorted
+          .map(function (r) {
+            const badge = formatRouteBadge(r.routeType, r.evalHours);
+            return (
+              '<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">' +
+              '<div class="min-w-0">' +
+              '<div class="flex items-center gap-1.5">' +
+              '<span class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">' + escapeHtml(r.name) + '</span>' +
+              '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + getRouteBadgeClasses(r.routeType) + '">' + escapeHtml(badge) + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">' +
+              safeNum(r.evalHours, 0).toFixed(2) + ' hrs/day &bull; ' + safeNum(r.defaultMiles, 0) + ' mi' +
+              '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 flex-shrink-0">' +
+              '<button data-edit-route="' + escapeHtml(r.id) + '" type="button" class="btn-edit-route px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[11px]">Edit</button>' +
+              '<button data-delete-route="' + escapeHtml(r.id) + '" type="button" class="btn-delete-route px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-[11px]">Delete</button>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      function resetSavedRouteForm() {
+        document.getElementById('editRouteId').value = '';
+        document.getElementById('srName').value = '';
+        document.getElementById('srType').value = 'K';
+        document.getElementById('srEval').value = '8.60';
+        document.getElementById('srMiles').value = '0';
+        document.getElementById('btnSaveRouteSubmit').textContent = 'Add Saved Route';
+        document.getElementById('btnCancelEditRoute').classList.add('hidden');
+        updateSavedRouteBadgePreview();
+      }
+
+      // -------------------- DATA TOOLS: SAMPLE WEEK, CSV, JSON --------------------
+      function loadSampleWeekData() {
+        const todayStr = formatDateLocal(new Date());
+        const wkStart = parseLocalDate(getUspsWeekStart(todayStr));
+
+        function offsetDay(days) {
+          const d = new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + days);
+          return formatDateLocal(d);
+        }
+
+        // Upsert Route 4 [43K] and Route 2 [46J]
+        upsertSavedRoute('Route 4', 'K', 8.6, 42.5);
+        upsertSavedRoute('Route 2', 'J', 8.36, 51.0);
+
+        const sampleShifts = [
+          {
+            id: generateId('shf'),
+            date: offsetDay(0), // Saturday
+            routeName: 'Route 4',
+            routeType: 'K',
+            entryMode: 'clock',
+            startTime: '07:30',
+            endTime: '15:00',
+            breakMinutes: 30,
+            actualHours: 7.0,
+            evalHours: 8.6,
+            greenCardHours: 0,
+            miles: 42.5,
+            notes: 'Smooth Saturday run, beat eval by 1.6 hrs',
+          },
+          {
+            id: generateId('shf'),
+            date: offsetDay(2), // Monday
+            routeName: 'Route 2',
+            routeType: 'J',
+            entryMode: 'clock',
+            startTime: '07:15',
+            endTime: '16:15',
+            breakMinutes: 30,
+            actualHours: 8.5,
+            evalHours: 8.36,
+            greenCardHours: 0.75,
+            miles: 51.0,
+            notes: 'Heavy Monday flats + 45m parcel help on Green Card',
+          },
+          {
+            id: generateId('shf'),
+            date: offsetDay(3), // Tuesday
+            routeName: 'Route 4',
+            routeType: 'K',
+            entryMode: 'clock',
+            startTime: '07:30',
+            endTime: '14:30',
+            breakMinutes: 30,
+            actualHours: 6.5,
+            evalHours: 8.6,
+            greenCardHours: 0,
+            miles: 42.5,
+            notes: 'Light mail volume, finished early',
+          },
+          {
+            id: generateId('shf'),
+            date: offsetDay(4), // Wednesday
+            routeName: 'Route 2',
+            routeType: 'J',
+            entryMode: 'clock',
+            startTime: '07:30',
+            endTime: '15:15',
+            breakMinutes: 30,
+            actualHours: 7.25,
+            evalHours: 8.36,
+            greenCardHours: 0,
+            miles: 51.0,
+            notes: 'Good pace on Route 2',
+          },
+        ];
+
+        shifts = shifts.concat(sampleShifts);
+        saveShifts();
+        activeFilter = 'week';
+        updateFilterButtons();
+        renderAll();
+        switchTab('dashboard');
+        showToast('Sample USPS workweek loaded (Route 4 [43K] & Route 2 [46J])!', 'success');
+      }
+
+      function csvCell(val) {
+        const str = String(val == null ? '' : val);
+        if (str.indexOf(',') !== -1 || str.indexOf('"') !== -1 || str.indexOf('\n') !== -1) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      function exportCsv() {
+        if (shifts.length === 0) {
+          showToast('No shifts to export yet.', 'error');
+          return;
+        }
+
+        const payData = computeAllPayData();
+        const headers = [
+          'Date',
+          'Workweek Start',
+          'Route Name',
+          'Route Type',
+          'Route Badge',
+          'Start Time',
+          'End Time',
+          'Break Mins',
+          'Actual Hours',
+          'Evaluated Hours',
+          'Green Card Hours',
+          'Time Saved',
+          'EMA Miles',
+          'EMA Pay',
+          'Est Wages',
+          'Est OT Pay',
+          'Est Gross Pay',
+          'Effective Hourly',
+          'Notes',
+        ];
+
+        const sorted = shifts.slice().sort(function (a, b) {
+          return a.date.localeCompare(b.date);
+        });
+
+        const lines = [headers.map(csvCell).join(',')];
+        sorted.forEach(function (s) {
+          const info = payData.enrichedById[s.id];
+          const row = [
+            s.date,
+            info ? info.weekStart : '',
+            s.routeName,
+            s.routeType,
+            info ? info.badge : '',
+            s.startTime || '',
+            s.endTime || '',
+            safeNum(s.breakMinutes, 0),
+            safeNum(s.actualHours, 0).toFixed(2),
+            safeNum(s.evalHours, 0).toFixed(2),
+            safeNum(s.greenCardHours, 0).toFixed(2),
+            info ? info.timeSaved.toFixed(2) : '0.00',
+            safeNum(s.miles, 0),
+            info ? info.emaPay.toFixed(2) : '0.00',
+            info ? info.wages.toFixed(2) : '0.00',
+            info ? info.otPay.toFixed(2) : '0.00',
+            info ? info.grossPay.toFixed(2) : '0.00',
+            info ? info.effectiveRate.toFixed(2) : '0.00',
+            s.notes || '',
+          ];
+          lines.push(row.map(csvCell).join(','));
+        });
+
+        triggerFileDownload(lines.join('\n'), 'usps_pay_tracker_' + formatDateLocal(new Date()) + '.csv', 'text/csv;charset=utf-8;');
+        showToast('CSV exported!', 'success');
+      }
+
+      function exportJsonBackup() {
+        const payload = {
+          app: 'USPS Pay & Eval Tracker',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          settings: settings,
+          savedRoutes: savedRoutes,
+          shifts: shifts,
+        };
+        triggerFileDownload(
+          JSON.stringify(payload, null, 2),
+          'usps_pay_backup_' + formatDateLocal(new Date()) + '.json',
+          'application/json'
+        );
+        showToast('JSON backup downloaded!', 'success');
+      }
+
+      function triggerFileDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function handleImportJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            if (Array.isArray(parsed.shifts)) shifts = parsed.shifts;
+            if (Array.isArray(parsed.savedRoutes)) savedRoutes = parsed.savedRoutes;
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
+            }
+            saveShifts();
+            saveRoutes();
+            saveSettings();
+            populateSettingsForm();
+            renderAll();
+            showToast('Backup restored (' + shifts.length + ' shifts, ' + savedRoutes.length + ' routes)!', 'success');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // -------------------- TAB & FILTER NAVIGATION --------------------
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(function (p) {
+          p.classList.add('hidden');
+        });
+        const target = document.getElementById('tab-' + tabName);
+        if (target) target.classList.remove('hidden');
+
+        // Desktop tabs
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const isActive = btn.dataset.tab === tabName;
+          btn.className = isActive
+            ? 'tab-btn px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-usps-navy shadow-sm'
+            : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-blue-100 hover:bg-white/10';
+        });
+
+        // Mobile bottom tabs
+        document.querySelectorAll('.mobile-tab-btn').forEach(function (btn) {
+          const isActive = btn.dataset.tab === tabName;
+          btn.className = isActive
+            ? 'mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-usps-navy dark:text-blue-400 transition'
+            : 'mobile-tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 transition';
+        });
+
+        if (tabName === 'dashboard') {
+          renderCharts();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateFilterButtons() {
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          const isActive = btn.dataset.filter === activeFilter;
+          btn.className = isActive
+            ? 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-usps-navy dark:bg-blue-600 text-white shadow-sm transition whitespace-nowrap'
+            : 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition whitespace-nowrap';
+        });
+      }
+
+      // -------------------- EVENT BINDINGS --------------------
+      function bindEvents() {
+        // Navigation tabs (desktop & mobile)
+        document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.dataset.tab);
+          });
+        });
+
+        // Header active punch pill jumps to dashboard
+        document.getElementById('headerPunchPill').addEventListener('click', function () {
+          switchTab('dashboard');
+        });
+
+        // Theme toggle
+        document.getElementById('btnThemeToggle').addEventListener('click', function () {
+          const isCurrentlyDark = document.documentElement.classList.contains('dark');
+          applyTheme(isCurrentlyDark ? 'light' : 'dark');
+        });
+
+        // Install App modal
+        document.getElementById('btnInstallApp').addEventListener('click', function () {
+          const modal = document.getElementById('installModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+        document.getElementById('btnCloseInstallModal').addEventListener('click', function () {
+          const modal = document.getElementById('installModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+        document.getElementById('installModal').addEventListener('click', function (e) {
+          if (e.target.id === 'installModal') {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('btnTriggerNativeInstall').addEventListener('click', function () {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function () {
+            deferredInstallPrompt = null;
+            const modal = document.getElementById('installModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          });
+        });
+
+        // Confirm modal buttons
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnConfirmOk').addEventListener('click', function () {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+        document.getElementById('confirmModal').addEventListener('click', function (e) {
+          if (e.target.id === 'confirmModal') closeConfirmModal();
+        });
+
+        // Timeframe filters
+        document.querySelectorAll('.filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeFilter = btn.dataset.filter;
+            updateFilterButtons();
+            renderAll();
+          });
+        });
+
+        // Empty state buttons
+        document.getElementById('btnEmptyLoadSample').addEventListener('click', loadSampleWeekData);
+        document.getElementById('btnEmptyLogShift').addEventListener('click', function () {
+          switchTab('log');
+        });
+
+        // Punch Clock controls
+        document.getElementById('btnPunchIn').addEventListener('click', handlePunchIn);
+        document.getElementById('btnToggleBreak').addEventListener('click', handleToggleBreak);
+        document.getElementById('btnPunchOut').addEventListener('click', handlePunchOut);
+        document.getElementById('btnCancelPunch').addEventListener('click', function () {
+          openConfirmModal(
+            'Cancel Active Punch?',
+            'This will stop and discard your current running shift timer without logging a shift.',
+            'Cancel Punch',
+            function () {
+              punchState = Object.assign({}, DEFAULT_PUNCH);
+              savePunchState();
+              ensurePunchTickerRunning();
+              renderPunchClock();
+              showToast('Active punch discarded.', 'info');
+            }
+          );
+        });
+
+        document.getElementById('punchActiveRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          punchState.routeId = found ? found.id : '';
+          punchState.routeName = found ? found.name : '';
+          punchState.routeType = found ? found.routeType : 'K';
+          punchState.evalHours = found ? safeNum(found.evalHours, 8.6) : 8.6;
+          punchState.miles = found ? safeNum(found.defaultMiles, 0) : 0;
+          savePunchState();
+        });
+
+        // Punch Review controls
+        document.getElementById('reviewRouteSelect').addEventListener('change', function (e) {
+          if (!punchState.pendingReview) return;
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found) {
+            punchState.pendingReview.routeId = found.id;
+            punchState.pendingReview.routeName = found.name;
+            punchState.pendingReview.routeType = found.routeType;
+            punchState.pendingReview.evalHours = safeNum(found.evalHours, 0);
+            punchState.pendingReview.miles = safeNum(found.defaultMiles, 0);
+            savePunchState();
+            renderPunchReviewFields();
+          }
+        });
+
+        document.querySelectorAll('.review-break-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!punchState.pendingReview) return;
+            punchState.pendingReview.breakMinutes = Number(btn.dataset.reviewBreak);
+            savePunchState();
+            renderPunchReviewFields();
+          });
+        });
+
+        document.getElementById('reviewEvalHours').addEventListener('input', function (e) {
+          if (!punchState.pendingReview) return;
+          punchState.pendingReview.evalHours = safeNum(e.target.value, 0);
+          renderPunchReviewFields();
+        });
+
+        document.getElementById('btnSavePunchNow').addEventListener('click', handleSavePunchNow);
+        document.getElementById('btnSendPunchToForm').addEventListener('click', handleSendPunchToForm);
+        document.getElementById('btnDiscardReview').addEventListener('click', function () {
+          punchState = Object.assign({}, DEFAULT_PUNCH);
+          savePunchState();
+          renderPunchClock();
+          showToast('Punch review discarded.', 'info');
+        });
+
+        // Shift Form controls
+        document.getElementById('modeClockBtn').addEventListener('click', function () {
+          setTimeEntryMode('clock');
+        });
+        document.getElementById('modeDecimalBtn').addEventListener('click', function () {
+          setTimeEntryMode('decimal');
+        });
+
+        ['shiftStartTime', 'shiftEndTime', 'shiftBreakMins', 'shiftRouteType', 'shiftEvalHours'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateShiftFormComputed);
+          document.getElementById(id).addEventListener('change', updateShiftFormComputed);
+        });
+
+        document.getElementById('quickRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found) {
+            applySavedRouteToShiftForm(found);
+          } else {
+            document.getElementById('routeAutoFillBadge').classList.add('hidden');
+          }
+        });
+
+        document.getElementById('shiftRouteName').addEventListener('input', function (e) {
+          const matched = findSavedRouteByName(e.target.value);
+          if (matched) {
+            applySavedRouteToShiftForm(matched);
+          } else {
+            document.getElementById('routeAutoFillBadge').classList.add('hidden');
+            document.getElementById('quickRouteSelect').value = '';
+          }
+        });
+
+        document.getElementById('btnCancelEditShift').addEventListener('click', resetShiftForm);
+        document.getElementById('btnResetShiftForm').addEventListener('click', resetShiftForm);
+
+        document.getElementById('shiftForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('editShiftId').value;
+          const dateVal = document.getElementById('shiftDate').value || formatDateLocal(new Date());
+          const routeName = document.getElementById('shiftRouteName').value.trim();
+          const routeType = document.getElementById('shiftRouteType').value;
+
+          if (!routeName) {
+            showToast('Please enter a route name.', 'error');
+            return;
+          }
+
+          let actualHours = 0;
+          let startTime = '';
+          let endTime = '';
+          let breakMinutes = 0;
+
+          if (timeEntryMode === 'clock') {
+            startTime = document.getElementById('shiftStartTime').value;
+            endTime = document.getElementById('shiftEndTime').value;
+            breakMinutes = Math.max(0, safeNum(document.getElementById('shiftBreakMins').value, 0));
+            actualHours = computeClockHours(startTime, endTime, breakMinutes);
+          } else {
+            actualHours = Math.max(0, round2(safeNum(document.getElementById('shiftActualDecimal').value, 0)));
+          }
+
+          if (actualHours <= 0) {
+            showToast('Actual hours worked must be greater than 0.', 'error');
+            return;
+          }
+
+          const evalHours = routeType === 'Hourly' ? actualHours : Math.max(0, round2(safeNum(document.getElementById('shiftEvalHours').value, 0)));
+          const greenCardHours = Math.max(0, round2(safeNum(document.getElementById('shiftGreenCard').value, 0)));
+          const miles = Math.max(0, round2(safeNum(document.getElementById('shiftMiles').value, 0)));
+          const notes = document.getElementById('shiftNotes').value.trim();
+
+          const shiftRecord = {
+            id: editId || generateId('shf'),
+            date: dateVal,
+            routeName: routeName,
+            routeType: routeType,
+            entryMode: timeEntryMode,
+            startTime: startTime,
+            endTime: endTime,
+            breakMinutes: breakMinutes,
+            actualHours: actualHours,
+            evalHours: evalHours,
+            greenCardHours: greenCardHours,
+            miles: miles,
+            notes: notes,
+          };
+
+          if (editId) {
+            const idx = shifts.findIndex(function (s) { return s.id === editId; });
+            if (idx !== -1) shifts[idx] = shiftRecord;
+            else shifts.push(shiftRecord);
+          } else {
+            shifts.push(shiftRecord);
+          }
+
+          saveShifts();
+
+          if (document.getElementById('rememberRouteCheckbox').checked) {
+            upsertSavedRoute(routeName, routeType, evalHours, miles);
+          }
+
+          resetShiftForm();
+          renderAll();
+          switchTab('dashboard');
+          showToast(editId ? 'Shift updated!' : 'Shift saved!', 'success');
+        });
+
+        // History Search, Filter, Edit & Delete (delegated)
+        document.getElementById('historySearch').addEventListener('input', function () {
+          renderHistoryList();
+        });
+        document.getElementById('historyRouteFilter').addEventListener('change', function () {
+          renderHistoryList();
+        });
+        document.getElementById('historyList').addEventListener('click', function (e) {
+          const editBtn = e.target.closest('.btn-edit-shift');
+          if (editBtn) {
+            loadShiftIntoFormForEdit(editBtn.dataset.editShift);
+            return;
+          }
+          const delBtn = e.target.closest('.btn-delete-shift');
+          if (delBtn) {
+            const shiftId = delBtn.dataset.deleteShift;
+            openConfirmModal(
+              'Delete Shift?',
+              'Are you sure you want to permanently remove this shift from your history?',
+              'Delete',
+              function () {
+                shifts = shifts.filter(function (s) { return s.id !== shiftId; });
+                saveShifts();
+                renderAll();
+                showToast('Shift deleted.', 'info');
+              }
+            );
+          }
+        });
+
+        // Pay Settings form
+        document.getElementById('settingEmaMode').addEventListener('change', updateEmaLabel);
+        document.getElementById('settingsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          settings.role = document.getElementById('settingRole').value.trim() || 'RCA / PTF';
+          settings.baseRate = Math.max(0, safeNum(document.getElementById('settingBaseRate').value, 20.38));
+          settings.otMultiplier = Math.max(1, safeNum(document.getElementById('settingOtMult').value, 1.5));
+          settings.emaMode = document.getElementById('settingEmaMode').value;
+          settings.emaRate = Math.max(0, safeNum(document.getElementById('settingEmaRate').value, 0.985));
+          saveSettings();
+          renderAll();
+          showToast('Pay settings saved!', 'success');
+        });
+
+        // Saved Routes Manager
+        document.getElementById('srType').addEventListener('change', updateSavedRouteBadgePreview);
+        document.getElementById('srEval').addEventListener('input', updateSavedRouteBadgePreview);
+        document.getElementById('btnCancelEditRoute').addEventListener('click', resetSavedRouteForm);
+
+        document.getElementById('savedRouteForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('editRouteId').value;
+          const name = document.getElementById('srName').value.trim();
+          const rType = document.getElementById('srType').value;
+          const evalH = Math.max(0, round2(safeNum(document.getElementById('srEval').value, 0)));
+          const miles = Math.max(0, round2(safeNum(document.getElementById('srMiles').value, 0)));
+
+          if (!name) {
+            showToast('Enter a route name.', 'error');
+            return;
+          }
+
+          if (editId) {
+            const idx = savedRoutes.findIndex(function (r) { return r.id === editId; });
+            if (idx !== -1) {
+              savedRoutes[idx] = { id: editId, name: name, routeType: rType, evalHours: evalH, defaultMiles: miles };
+            }
+            saveRoutes();
+            populateRouteDropdowns();
+            renderSavedRoutesList();
+            showToast('Saved route updated!', 'success');
+          } else {
+            upsertSavedRoute(name, rType, evalH, miles);
+            showToast('Route saved (' + name + ' [' + formatRouteBadge(rType, evalH) + '])!', 'success');
+          }
+          resetSavedRouteForm();
+        });
+
+        document.getElementById('savedRoutesList').addEventListener('click', function (e) {
+          const editBtn = e.target.closest('.btn-edit-route');
+          if (editBtn) {
+            const found = savedRoutes.find(function (r) { return r.id === editBtn.dataset.editRoute; });
+            if (!found) return;
+            document.getElementById('editRouteId').value = found.id;
+            document.getElementById('srName').value = found.name;
+            document.getElementById('srType').value = found.routeType || 'K';
+            document.getElementById('srEval').value = safeNum(found.evalHours, 0);
+            document.getElementById('srMiles').value = safeNum(found.defaultMiles, 0);
+            document.getElementById('btnSaveRouteSubmit').textContent = 'Update Saved Route';
+            document.getElementById('btnCancelEditRoute').classList.remove('hidden');
+            updateSavedRouteBadgePreview();
+            return;
+          }
+          const delBtn = e.target.closest('.btn-delete-route');
+          if (delBtn) {
+            const rId = delBtn.dataset.deleteRoute;
+            openConfirmModal(
+              'Delete Saved Route?',
+              'Past shifts in your history will remain intact, but this route will no longer auto-fill.',
+              'Delete Route',
+              function () {
+                savedRoutes = savedRoutes.filter(function (r) { return r.id !== rId; });
+                saveRoutes();
+                populateRouteDropdowns();
+                renderSavedRoutesList();
+                showToast('Saved route removed.', 'info');
+              }
+            );
+          }
+        });
+
+        // Data management tools
+        document.getElementById('btnLoadSample').addEventListener('click', loadSampleWeekData);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+        document.getElementById('inputImportJson').addEventListener('change', function (e) {
+          if (e.target.files && e.target.files[0]) {
+            handleImportJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+        document.getElementById('btnClearAllData').addEventListener('click', function () {
+          openConfirmModal(
+            'Clear All App Data?',
+            'This will permanently erase all logged shifts, saved routes, active punches, and reset pay settings. Export a JSON backup first if you want a copy.',
+            'Clear Everything',
+            function () {
+              shifts = [];
+              savedRoutes = [];
+              settings = Object.assign({}, DEFAULT_SETTINGS);
+              punchState = Object.assign({}, DEFAULT_PUNCH);
+              saveShifts();
+              saveRoutes();
+              saveSettings();
+              savePunchState();
+              ensurePunchTickerRunning();
+              populateSettingsForm();
+              resetShiftForm();
+              resetSavedRouteForm();
+              renderPunchClock();
+              renderAll();
+              showToast('All data cleared.', 'info');
+            }
+          );
+        });
+      }
+
+      // -------------------- BOOTSTRAP APP --------------------
+      function init() {
+        loadAllData();
+        initPwaSupport();
+        initTheme();
+        populateSettingsForm();
+        resetShiftForm();
+        resetSavedRouteForm();
+        updateFilterButtons();
+        bindEvents();
+        switchTab('dashboard');
+        renderAll();
+        renderPunchClock();
+        ensurePunchTickerRunning();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
