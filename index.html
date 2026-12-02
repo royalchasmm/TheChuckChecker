@@ -1,0 +1,3803 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rural Route" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f766e" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="pwaIconLink" rel="apple-touch-icon" />
+  <link id="faviconLink" rel="icon" type="image/png" />
+  <title>Rural Route Pay &amp; Evaluation Tracker</title>
+
+  <style>
+    /* ==================== THEME TOKENS ==================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-input: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --teal: #0f766e;
+      --teal-bright: #14b8a6;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --teal-border: rgba(15, 118, 110, 0.32);
+
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --sky-soft: rgba(14, 165, 233, 0.13);
+      --sky-border: rgba(14, 165, 233, 0.35);
+
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --rose-border: rgba(225, 29, 72, 0.32);
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.1);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #0b1220;
+      --bg-card: #131c2e;
+      --bg-subtle: #0f1729;
+      --bg-input: #0d1525;
+      --border: #23304a;
+      --border-strong: #334466;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --teal: #14b8a6;
+      --teal-bright: #2dd4bf;
+      --teal-soft: rgba(20, 184, 166, 0.16);
+      --teal-border: rgba(20, 184, 166, 0.4);
+
+      --amber-dark: #fbbf24;
+      --emerald-dark: #34d399;
+      --sky-dark: #38bdf8;
+      --rose: #fb7185;
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==================== BASE & RESET ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    @media (min-width: 720px) {
+      body {
+        padding-bottom: 24px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0b4f4a 0%, #0f766e 55%, #115e59 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .hdr-btn-icon {
+      padding: 7px 9px;
+    }
+
+    .hdr-pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.28);
+      border: 1px solid rgba(94, 234, 212, 0.55);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .hdr-pill-live.gc-mode {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: rgba(110, 231, 183, 0.65);
+    }
+
+    .hdr-pill-live.break-mode {
+      background: rgba(245, 158, 11, 0.32);
+      border-color: rgba(251, 191, 36, 0.75);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      animation: pulseAnim 1.4s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .gc-mini-badge {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #10b981;
+      color: #052e16;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      gap: 8px;
+    }
+
+    @media (min-width: 720px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .desk-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.82);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .desk-tab:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .desk-tab.active {
+      background: #ffffff;
+      color: #0f766e;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .tab-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(15, 118, 110, 0.16);
+      color: inherit;
+    }
+
+    .hide-xs {
+      display: none;
+    }
+
+    @media (min-width: 480px) {
+      .hide-xs {
+        display: inline;
+      }
+    }
+
+    /* ==================== MAIN LAYOUT ==================== */
+    .main-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ==================== GRID HELPERS ==================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* ==================== FORMS & INPUTS ==================== */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--teal-bright);
+      box-shadow: 0 0 0 3px var(--teal-soft);
+    }
+
+    .textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+    }
+
+    /* ==================== BUTTONS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 800;
+      transition: filter 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-lg {
+      padding: 13px 18px;
+      font-size: 14px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-teal {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .btn-teal:hover { filter: brightness(1.08); }
+
+    .btn-emerald {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover { filter: brightness(1.08); }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .btn-amber:hover { filter: brightness(1.08); }
+
+    .btn-sky {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-sky:hover { filter: brightness(1.08); }
+
+    .btn-rose {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    .btn-rose:hover { filter: brightness(1.08); }
+
+    .btn-outline {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal-bright);
+    }
+
+    .btn-soft-teal {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal);
+    }
+
+    .btn-soft-emerald {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-dark);
+    }
+
+    .btn-soft-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .btn-soft-sky {
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-dark);
+    }
+
+    .btn-soft-rose {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose);
+    }
+
+    /* ==================== SEGMENTED CONTROLS & PILLS ==================== */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .seg-group.cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 560px) {
+      .seg-group.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active-teal {
+      background: #0f766e;
+      color: #ffffff;
+    }
+
+    .seg-btn.active-emerald {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .seg-btn.active-sky {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .pill-sky { background: var(--sky-soft); color: var(--sky-dark); border: 1px solid var(--sky-border); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    /* ==================== PUNCH CLOCK CARD ==================== */
+    .clock-card {
+      border-width: 1.5px;
+      border-color: var(--teal-border);
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-subtle) 100%);
+    }
+
+    .clock-card.gc-theme {
+      border-color: var(--emerald-border);
+    }
+
+    .clock-readout {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .clock-readout { font-size: 42px; }
+    }
+
+    .clock-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .break-clock-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .break-clock-panel.on-break {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .break-btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .btn-pulse {
+      animation: breakPulse 1.5s infinite;
+    }
+
+    @keyframes breakPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+
+    .break-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .break-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-break-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .review-bar {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--teal-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==================== 40-HOUR PROGRESS BAR ==================== */
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-route {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.3s ease;
+    }
+
+    .progress-gc {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.3s ease;
+    }
+
+    /* ==================== KPI CARDS ==================== */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* ==================== SECTION CARDS (LOG FORM) ==================== */
+    .section-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-box.teal-box {
+      border-color: var(--teal-border);
+      background: var(--teal-soft);
+    }
+
+    .section-box.emerald-box {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+
+    .section-box.sky-box {
+      border-color: var(--sky-border);
+      background: var(--sky-soft);
+    }
+
+    /* ==================== CHART ==================== */
+    .chart-wrap {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    /* ==================== TABLES ==================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .summary-strip {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .summary-strip.emerald {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-dark);
+    }
+
+    .summary-strip.sky {
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-dark);
+    }
+
+    /* ==================== HISTORY CARDS ==================== */
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-card.type-route { border-left-color: var(--teal); }
+    .history-card.type-greencard { border-left-color: var(--emerald); }
+    .history-card.type-both { border-left-color: var(--amber); }
+    .history-card.type-leave { border-left-color: var(--sky); }
+
+    .history-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==================== MOBILE BOTTOM NAV ==================== */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    @media (min-width: 720px) {
+      .mobile-nav {
+        display: none;
+      }
+    }
+
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 62px;
+    }
+
+    .mob-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .mob-tab.active {
+      color: var(--teal);
+    }
+
+    .mob-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 70;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    .toast.success { background: #065f46; }
+    .toast.error { background: #9f1239; }
+
+    /* ==================== FOOTER ==================== */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px 16px 14px;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flex-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .text-positive { color: var(--emerald-dark); }
+    .text-negative { color: var(--rose); }
+    .text-muted { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M11 28C11 21 21 19 21 12C21 8 18 5 15 4" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M11 28C11 21 21 19 21 12C21 8 18 5 15 4" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+            <circle cx="24" cy="24" r="5" fill="#10b981" stroke="#0f766e" stroke-width="2"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="brand-title">Rural Route Pay &amp; Eval</div>
+          <div class="brand-sub">40-Hr Rule &bull; K/J/H Evals &bull; PS 1234 &bull; Leave</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="headerPunchPill" type="button" class="hdr-pill-live hidden" title="Jump to active timer">
+          <span class="pulse-dot"></span>
+          <span id="headerPunchGcBadge" class="gc-mini-badge hidden">GC</span>
+          <span id="headerPunchBreakBadge" class="gc-mini-badge hidden" style="background:#f59e0b;color:#451a03;">BREAK</span>
+          <span id="headerPunchTimer" class="mono">00:00:00</span>
+        </button>
+
+        <button id="btnInstallApp" type="button" class="hdr-btn" title="Install as Home Screen App">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+          <span class="hide-xs">Install</span>
+        </button>
+
+        <button id="btnThemeToggle" type="button" class="hdr-btn hdr-btn-icon" aria-label="Toggle Light or Dark mode" title="Toggle Light / Dark mode">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav class="desktop-nav" aria-label="Primary Navigation">
+      <button type="button" class="desk-tab active" data-tab="dashboard">Home &amp; Dashboard</button>
+      <button type="button" class="desk-tab" data-tab="log">Log Shift</button>
+      <button type="button" class="desk-tab" data-tab="history">
+        History <span id="badgeShiftCount" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="desk-tab" data-tab="settings">Settings &amp; Routes</button>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-wrap">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel stack">
+
+      <!-- Live Punch In / Punch Out Time Clock -->
+      <div id="punchClockCard" class="card clock-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Time Clock</h2>
+            <p class="card-sub">Punch in/out without typing hours &bull; Saved automatically on device</p>
+          </div>
+          <span id="clockStatusPill" class="pill pill-teal">Ready to Punch In</span>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div id="clockModeToggleWrap" class="seg-group" style="margin-bottom:12px;">
+          <button type="button" class="seg-btn active-teal" data-clock-mode="route">Route Shift</button>
+          <button type="button" class="seg-btn" data-clock-mode="greencard">Green Card (1234)</button>
+        </div>
+
+        <!-- Idle Setup -->
+        <div id="clockIdleControls" class="stack" style="gap:10px;">
+          <div id="clockRouteInputs" class="grid-2">
+            <div class="field">
+              <label class="field-label" for="punchRouteSelect">Quick-Select Saved Route</label>
+              <select id="punchRouteSelect" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="punchRouteNameInput">Or Type Route Name</label>
+              <input id="punchRouteNameInput" type="text" class="input" placeholder="e.g. Route 4" />
+            </div>
+          </div>
+
+          <div id="clockGcInputs" class="field hidden">
+            <label class="field-label" for="punchGcTaskInput">Green Card Task / Assist (Optional)</label>
+            <input id="punchGcTaskInput" type="text" class="input" placeholder="e.g. Parcel Run / Aux Assist / Express" />
+          </div>
+
+          <button id="btnPunchIn" type="button" class="btn btn-teal btn-lg btn-full">
+            Punch In — Start Route Shift
+          </button>
+        </div>
+
+        <!-- Active Running Clock -->
+        <div id="clockActiveControls" class="hidden">
+          <div class="flex-between" style="align-items:flex-end;">
+            <div>
+              <div id="clockActiveLabel" style="font-size:13px;font-weight:800;color:var(--text-secondary);">Route Shift</div>
+              <div id="clockTimerDisplay" class="clock-readout mono">00:00:00</div>
+              <div id="clockStartedMeta" class="card-sub mono">Started --:-- &bull; Break: 0m</div>
+            </div>
+            <div id="clockBreakBadge" class="pill pill-amber hidden">ON BREAK</div>
+          </div>
+
+          <div class="clock-actions">
+            <button id="btnSwitchToGc" type="button" class="btn btn-soft-emerald btn-sm">Finish Route &amp; Switch to Green Card</button>
+            <button id="btnPunchOut" type="button" class="btn btn-rose btn-sm" style="margin-left:auto;">Punch Out</button>
+          </div>
+        </div>
+
+        <!-- Dedicated Unpaid Break Clock Panel (Always Visible) -->
+        <div id="breakClockPanel" class="break-clock-panel">
+          <div class="flex-between">
+            <div class="flex-row">
+              <strong style="font-size:13px;">Unpaid Break Clock</strong>
+              <span id="breakActivePill" class="pill pill-amber hidden">ON BREAK &bull; <span id="breakLiveTimer" class="mono">00:00:00</span></span>
+            </div>
+            <span id="breakTotalLabel" class="card-sub mono" style="font-weight:700;">Total Break: 0 min</span>
+          </div>
+
+          <p id="breakHelperText" class="card-sub">Punch into a shift to track breaks</p>
+
+          <div class="break-btn-row">
+            <button id="btnBreakPunchIn" type="button" class="btn btn-amber btn-sm" disabled>
+              Break Punch In
+            </button>
+            <button id="btnBreakPunchOut" type="button" class="btn btn-emerald btn-sm" disabled>
+              Break Punch Out
+            </button>
+          </div>
+
+          <div id="breakLogList" class="break-log-list hidden"></div>
+        </div>
+
+        <!-- Zero-Typing Punch Out Review Bar -->
+        <div id="clockReviewBar" class="review-bar hidden">
+          <div class="flex-between">
+            <div>
+              <strong style="font-size:14px;">Shift Complete — Quick Review</strong>
+              <div id="reviewSummaryLine" class="card-sub mono">--</div>
+            </div>
+            <span id="reviewModeBadge" class="pill pill-teal">Route Shift</span>
+          </div>
+
+          <div id="reviewRouteRow" class="grid-3">
+            <div class="field">
+              <label class="field-label" for="reviewRouteSelect">Route</label>
+              <select id="reviewRouteSelect" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="reviewEvalInput">Daily Eval (hrs)</label>
+              <input id="reviewEvalInput" type="number" step="0.01" min="0" class="input mono" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="reviewMilesInput">POV Miles (optional)</label>
+              <input id="reviewMilesInput" type="number" step="0.1" min="0" class="input mono" />
+            </div>
+          </div>
+
+          <div id="reviewGcRow" class="field hidden">
+            <label class="field-label" for="reviewGcTaskInput">Green Card Task</label>
+            <input id="reviewGcTaskInput" type="text" class="input" placeholder="Green Card Assist" />
+          </div>
+
+          <div class="flex-between">
+            <div class="flex-row">
+              <span class="field-label">Unpaid Break:</span>
+              <button type="button" class="btn btn-outline btn-sm review-break-btn" data-break="0">0m</button>
+              <button type="button" class="btn btn-outline btn-sm review-break-btn" data-break="15">15m</button>
+              <button type="button" class="btn btn-outline btn-sm review-break-btn" data-break="30">30m</button>
+              <span id="reviewNetHoursPill" class="pill pill-amber mono">Net: 0.00 hrs</span>
+            </div>
+            <div class="flex-row">
+              <button id="btnDiscardReview" type="button" class="btn btn-soft-rose btn-sm">Discard</button>
+              <button id="btnEditReviewFull" type="button" class="btn btn-outline btn-sm">Edit in Full Form</button>
+              <button id="btnSaveReviewNow" type="button" class="btn btn-teal btn-sm">Save Shift Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State Banner -->
+      <div id="emptyStateBanner" class="card hidden" style="border-style:dashed;border-color:var(--teal-border);">
+        <div class="flex-between">
+          <div>
+            <div class="card-title">Welcome to Rural Route Pay &amp; Eval Tracker</div>
+            <p class="card-sub">Punch in above, log a shift, or load a sample week to see charts and 40-hour pay calculations in action.</p>
+          </div>
+          <button id="btnLoadSampleBanner" type="button" class="btn btn-soft-teal btn-sm">Load Sample Week</button>
+        </div>
+      </div>
+
+      <!-- 40-Hour Workweek Card -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Current Workweek (Sat&ndash;Fri)</h2>
+            <p id="weekRangeLabel" class="card-sub">Tracks Route Actual + Green Card Actual toward 40.00-hr OT rule</p>
+          </div>
+          <span id="payModePill" class="pill pill-teal">Evaluated Pay Mode</span>
+        </div>
+
+        <div class="progress-track" aria-label="40-hour workweek progress">
+          <div id="barRouteActual" class="progress-route" style="width:0%;"></div>
+          <div id="barGcActual" class="progress-gc" style="width:0%;"></div>
+        </div>
+
+        <div class="flex-between" style="margin-top:8px;font-size:12px;">
+          <div class="mono">
+            <strong>Worked:</strong> <span id="wkWorkedHrs">0.00</span> / 40.00 hrs
+            <span class="text-muted">(<span id="wkRouteHrs">0.00</span>h Route + <span id="wkGcHrs">0.00</span>h GC)</span>
+          </div>
+          <div id="wkRemainingText" class="mono text-muted">40.00 hrs under 40</div>
+        </div>
+      </div>
+
+      <!-- Timeframe Filter Bar -->
+      <div class="flex-between">
+        <div class="flex-row" id="timeframeButtons">
+          <button type="button" class="btn btn-sm btn-teal tf-btn" data-tf="week">Current Week</button>
+          <button type="button" class="btn btn-sm btn-outline tf-btn" data-tf="payperiod">Pay Period</button>
+          <button type="button" class="btn btn-sm btn-outline tf-btn" data-tf="30days">Last 30 Days</button>
+          <button type="button" class="btn btn-sm btn-outline tf-btn" data-tf="all">All Time</button>
+        </div>
+        <div id="activeRateMeta" class="card-sub mono">RCA / PTF &bull; $20.38/hr</div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label">Est. Gross Pay</div>
+          <div id="kpiGrossPay" class="kpi-value mono">$0.00</div>
+          <div id="kpiGrossBreakdown" class="kpi-sub">Route $0 &bull; GC $0 &bull; OT $0 &bull; Leave $0 &bull; EMA $0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Effective Hourly</div>
+          <div id="kpiEffRate" class="kpi-value mono">$0.00/hr</div>
+          <div id="kpiEffSub" class="kpi-sub">Worked wages + OT / actual hrs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Eval vs. Actual</div>
+          <div id="kpiEvalActual" class="kpi-value mono">0.00 / 0.00</div>
+          <div id="kpiEvalSub" class="kpi-sub">0 entries in timeframe</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Daily Saved</div>
+          <div id="kpiAvgSaved" class="kpi-value mono">0.00 hrs</div>
+          <div id="kpiAvgSavedSub" class="kpi-sub">Beat eval (+) vs. over (&minus;)</div>
+        </div>
+      </div>
+
+      <!-- Native Interactive Canvas Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Hours Breakdown</h2>
+            <p class="card-sub">Route Eval vs. Route Actual, Green Card (1234), and Annual Leave</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="hoursCanvas"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#0f766e;"></span>Route Eval</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Route Actual</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Green Card</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#0ea5e9;"></span>Annual Leave</span>
+        </div>
+      </div>
+
+      <!-- Per-Route Performance Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Per-Route Performance &amp; Avg Time Saved</h2>
+            <p class="card-sub">Grouped by route for the selected timeframe</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Shifts</th>
+                <th>Avg Eval / Act</th>
+                <th>Avg Saved/Day</th>
+                <th>Total Saved</th>
+                <th>Eff. Rate</th>
+              </tr>
+            </thead>
+            <tbody id="routePerfBody">
+              <tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No route shifts logged in this timeframe.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Dedicated Green Card Summary -->
+        <div class="summary-strip emerald">
+          <span>PS 1234 Green Card Summary</span>
+          <span class="mono" id="gcSummaryText">0 entries &bull; 0.00 hrs &bull; $0.00 est. pay</span>
+        </div>
+
+        <!-- Dedicated Annual Leave Summary -->
+        <div class="summary-strip sky">
+          <span>Annual Leave Summary</span>
+          <span class="mono" id="leaveSummaryText">0 entries &bull; 0.00 hrs &bull; $0.00 est. pay</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LOG SHIFT ==================== -->
+    <section id="tab-log" class="tab-panel hidden">
+      <div class="card" style="max-width:760px;margin:0 auto;">
+        <div class="card-header">
+          <div>
+            <h2 id="shiftFormTitle" class="card-title">Log Rural Route Shift</h2>
+            <p class="card-sub">Log a Route Shift, Green Card (1234), both together, or Annual Leave</p>
+          </div>
+          <button id="btnCancelEdit" type="button" class="btn btn-soft-amber btn-sm hidden">Cancel Edit</button>
+        </div>
+
+        <form id="shiftForm" class="stack" style="gap:14px;">
+          <input type="hidden" id="editShiftId" value="" />
+
+          <!-- 4 Entry Types -->
+          <div class="field">
+            <label class="field-label">Entry Type</label>
+            <div class="seg-group cols-4">
+              <button type="button" class="seg-btn active-teal entry-type-btn" data-entry="route">Route Shift</button>
+              <button type="button" class="seg-btn entry-type-btn" data-entry="greencard">Green Card (1234)</button>
+              <button type="button" class="seg-btn entry-type-btn" data-entry="both">Route + Green Card</button>
+              <button type="button" class="seg-btn entry-type-btn" data-entry="leave">Annual Leave</button>
+            </div>
+          </div>
+
+          <!-- Shift Date -->
+          <div class="field">
+            <label class="field-label" for="shiftDate">Shift Date</label>
+            <input id="shiftDate" type="date" class="input" required />
+          </div>
+
+          <!-- ROUTE SHIFT SECTION -->
+          <div id="secRoute" class="section-box teal-box">
+            <div class="flex-between">
+              <strong style="font-size:13px;">Route Shift Details</strong>
+              <span id="routeAutoFillPill" class="pill pill-teal hidden">Auto-filled from Saved Route</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="quickRouteSelect">Quick-Select Saved Route</label>
+              <select id="quickRouteSelect" class="select"></select>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label" for="shiftRouteName">Route Name</label>
+                <input id="shiftRouteName" type="text" class="input" placeholder="e.g. Route 4" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="shiftRouteType">Classification</label>
+                <select id="shiftRouteType" class="select">
+                  <option value="K">K Route (5 days/wk)</option>
+                  <option value="J">J Route (5.5 days/wk)</option>
+                  <option value="H">H Route (6 days/wk)</option>
+                  <option value="Aux">Aux Route</option>
+                  <option value="Hourly">Hourly (No Eval)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="shiftEvalHours">Daily Eval Hours <span id="liveRouteBadge" class="pill pill-teal" style="margin-left:4px;">43K</span></label>
+                <input id="shiftEvalHours" type="number" step="0.01" min="0" max="24" value="8.60" class="input mono" />
+              </div>
+            </div>
+
+            <!-- Route Time Mode Toggle -->
+            <div class="flex-between">
+              <span class="field-label">Actual Time Entry</span>
+              <div class="flex-row">
+                <button type="button" class="btn btn-sm btn-teal rt-mode-btn" data-mode="clock">Start / End Time</button>
+                <button type="button" class="btn btn-sm btn-outline rt-mode-btn" data-mode="decimal">Decimal Hours</button>
+              </div>
+            </div>
+
+            <div id="rtClockInputs" class="grid-3">
+              <div class="field">
+                <label class="field-label" for="shiftStartTime">Start Time</label>
+                <input id="shiftStartTime" type="time" class="input mono" value="07:30" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="shiftEndTime">End Time</label>
+                <input id="shiftEndTime" type="time" class="input mono" value="15:00" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="shiftBreakMins">Unpaid Break (mins)</label>
+                <input id="shiftBreakMins" type="number" min="0" max="180" value="0" class="input mono" />
+                <div class="quick-break-row">
+                  <button type="button" class="btn btn-outline btn-sm rt-break-quick" data-mins="0" style="padding:3px 8px;font-size:11px;">0m</button>
+                  <button type="button" class="btn btn-outline btn-sm rt-break-quick" data-mins="15" style="padding:3px 8px;font-size:11px;">15m</button>
+                  <button type="button" class="btn btn-outline btn-sm rt-break-quick" data-mins="30" style="padding:3px 8px;font-size:11px;">30m</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="rtDecimalInputs" class="field hidden">
+              <label class="field-label" for="shiftActualDecimal">Actual Hours Worked (decimal)</label>
+              <input id="shiftActualDecimal" type="number" step="0.01" min="0" max="24" placeholder="e.g. 7.00" class="input mono" />
+            </div>
+
+            <div class="flex-between">
+              <label class="checkbox-row">
+                <input id="rememberRouteCheckbox" type="checkbox" checked />
+                <span>Remember this route's evaluated hours &amp; miles</span>
+              </label>
+              <span id="rtComputedPreview" class="pill pill-amber mono">Net Actual: 7.00 hrs</span>
+            </div>
+          </div>
+
+          <!-- GREEN CARD (1234) SECTION -->
+          <div id="secGreenCard" class="section-box emerald-box hidden">
+            <div class="flex-between">
+              <strong style="font-size:13px;">Green Card (PS 1234) Details</strong>
+              <span id="gcComputedPreview" class="pill pill-emerald mono">GC Hours: 0.00 hrs</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="gcTaskInput">Green Card Task / Assist Description</label>
+              <input id="gcTaskInput" type="text" class="input" placeholder="e.g. Aux Assist / Parcel Run / Express" />
+            </div>
+
+            <div class="flex-between">
+              <span class="field-label">Green Card Time Entry</span>
+              <div class="flex-row">
+                <button type="button" class="btn btn-sm btn-emerald gc-mode-btn" data-mode="clock">Start / End Time</button>
+                <button type="button" class="btn btn-sm btn-outline gc-mode-btn" data-mode="decimal">Decimal Hours</button>
+              </div>
+            </div>
+
+            <div id="gcClockInputs" class="grid-3">
+              <div class="field">
+                <label class="field-label" for="gcStartTime">GC Start Time</label>
+                <input id="gcStartTime" type="time" class="input mono" value="15:00" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="gcEndTime">GC End Time</label>
+                <input id="gcEndTime" type="time" class="input mono" value="16:30" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="gcBreakMins">Unpaid Break (mins)</label>
+                <input id="gcBreakMins" type="number" min="0" max="180" value="0" class="input mono" />
+                <div class="quick-break-row">
+                  <button type="button" class="btn btn-outline btn-sm gc-break-quick" data-mins="0" style="padding:3px 8px;font-size:11px;">0m</button>
+                  <button type="button" class="btn btn-outline btn-sm gc-break-quick" data-mins="15" style="padding:3px 8px;font-size:11px;">15m</button>
+                  <button type="button" class="btn btn-outline btn-sm gc-break-quick" data-mins="30" style="padding:3px 8px;font-size:11px;">30m</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="gcDecimalInputs" class="field hidden">
+              <label class="field-label" for="gcDecimalHours">Green Card Hours (decimal)</label>
+              <input id="gcDecimalHours" type="number" step="0.01" min="0" max="24" placeholder="e.g. 1.50" class="input mono" />
+            </div>
+          </div>
+
+          <!-- ANNUAL LEAVE SECTION -->
+          <div id="secLeave" class="section-box sky-box hidden">
+            <div class="flex-between">
+              <div class="flex-row">
+                <span class="pill pill-sky">ANNUAL LEAVE</span>
+                <strong style="font-size:13px;">Annual Leave Details</strong>
+              </div>
+              <span id="leavePayPreview" class="mono" style="font-size:13px;font-weight:800;color:var(--sky-dark);">Est. Leave Pay: $163.04</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label class="field-label" for="leaveRouteSelect">Fill from Saved Route Eval (Optional)</label>
+                <select id="leaveRouteSelect" class="select"></select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="annualLeaveHours">Annual Leave Hours (decimal)</label>
+                <input id="annualLeaveHours" type="number" step="0.01" min="0" max="24" value="8.00" class="input mono" />
+              </div>
+            </div>
+
+            <div class="flex-row">
+              <span class="field-label">Quick-fill:</span>
+              <button type="button" class="btn btn-soft-sky btn-sm leave-quick-btn" data-hrs="4.00">4.00 hrs</button>
+              <button type="button" class="btn btn-soft-sky btn-sm leave-quick-btn" data-hrs="8.00">8.00 hrs</button>
+              <button type="button" class="btn btn-soft-sky btn-sm leave-quick-btn" data-hrs="8.60">8.60 hrs</button>
+            </div>
+
+            <p style="font-size:12px;font-weight:600;color:var(--sky-dark);">
+              Paid at straight base rate &bull; Does not count toward 40.00-hr actual OT threshold &bull; No EMA
+            </p>
+          </div>
+
+          <!-- EMA VEHICLE SECTION -->
+          <div id="secEma" class="section-box">
+            <div class="flex-between">
+              <strong style="font-size:13px;">EMA Vehicle Reimbursement</strong>
+              <span id="emaComputedPreview" class="mono" style="font-size:12px;font-weight:800;color:var(--teal);">Est. EMA: $0.00</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label" for="shiftEmaType">Vehicle Type</label>
+                <select id="shiftEmaType" class="select">
+                  <option value="none">Gov Vehicle ($0 EMA)</option>
+                  <option value="route_pov">POV Route Mileage</option>
+                  <option value="aux_pov">Aux / Green Card POV</option>
+                  <option value="custom">Flat Custom EMA</option>
+                </select>
+              </div>
+              <div id="emaMilesWrap" class="field hidden">
+                <label class="field-label" for="shiftMiles">Miles Driven</label>
+                <input id="shiftMiles" type="number" step="0.1" min="0" value="0" class="input mono" />
+              </div>
+              <div id="emaCustomWrap" class="field hidden">
+                <label class="field-label" for="shiftCustomEma">Custom EMA ($)</label>
+                <input id="shiftCustomEma" type="number" step="0.01" min="0" value="0" class="input mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="field">
+            <label class="field-label" for="shiftNotes">Notes (Optional)</label>
+            <textarea id="shiftNotes" class="textarea" placeholder="Heavy parcels, boxholders, weather delay, etc."></textarea>
+          </div>
+
+          <button id="btnSubmitShift" type="submit" class="btn btn-teal btn-lg btn-full">Save Shift Entry</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HISTORY ==================== -->
+    <section id="tab-history" class="tab-panel hidden stack">
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h2 class="card-title">Shift History</h2>
+            <p id="historyCountSub" class="card-sub">0 entries logged</p>
+          </div>
+          <select id="historyFilterSelect" class="select" style="width:auto;min-width:190px;">
+            <option value="all">All Entries</option>
+            <option value="route">Route Shift</option>
+            <option value="greencard">Green Card (1234)</option>
+            <option value="both">Route + Green Card</option>
+            <option value="leave">Annual Leave</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="historyList" class="stack" style="gap:10px;"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & ROUTES ==================== -->
+    <section id="tab-settings" class="tab-panel hidden stack">
+      <!-- Pay Settings -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pay &amp; EMA Settings</h2>
+            <p class="card-sub">Applies immediately to all calculations and charts</p>
+          </div>
+        </div>
+
+        <form id="settingsForm" class="stack" style="gap:12px;">
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="setRole">Role Label</label>
+              <input id="setRole" type="text" class="input" value="RCA / PTF" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="setBaseRate">Base Hourly Rate ($)</label>
+              <input id="setBaseRate" type="number" step="0.01" min="0" class="input mono" value="20.38" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="setPayPeriodAnchor">Pay Period Start Anchor (Sat)</label>
+              <input id="setPayPeriodAnchor" type="date" class="input" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="setEmaMile">EMA Per-Mile Rate ($)</label>
+              <input id="setEmaMile" type="number" step="0.005" min="0" class="input mono" value="1.04" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="setEmaDailyMin">EMA Daily Minimum ($)</label>
+              <input id="setEmaDailyMin" type="number" step="0.01" min="0" class="input mono" value="41.60" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="setEmaAuxMin">Aux EMA Hourly Minimum ($)</label>
+              <input id="setEmaAuxMin" type="number" step="0.01" min="0" class="input mono" value="11.00" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="setDefaultBreak">Default Unpaid Break (mins)</label>
+              <input id="setDefaultBreak" type="number" min="0" max="180" class="input mono" value="0" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-teal">Save Pay Settings</button>
+        </form>
+      </div>
+
+      <!-- Saved Routes Manager -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Saved Routes Manager</h2>
+            <p class="card-sub">Store daily evaluations and default miles for one-tap auto-fill</p>
+          </div>
+        </div>
+
+        <form id="savedRouteForm" class="stack" style="gap:10px;margin-bottom:14px;">
+          <input type="hidden" id="editSavedRouteId" value="" />
+          <div class="grid-4">
+            <div class="field">
+              <label class="field-label" for="srName">Route Name</label>
+              <input id="srName" type="text" class="input" placeholder="e.g. Route 4" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="srEval">Daily Eval (hrs)</label>
+              <input id="srEval" type="number" step="0.01" min="0" max="24" placeholder="8.60" class="input mono" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="srType">Classification</label>
+              <select id="srType" class="select">
+                <option value="K">K (5d/wk)</option>
+                <option value="J">J (5.5d/wk)</option>
+                <option value="H">H (6d/wk)</option>
+                <option value="Aux">Aux</option>
+                <option value="Hourly">Hourly</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="srMiles">Default Miles</label>
+              <input id="srMiles" type="number" step="0.1" min="0" value="0" class="input mono" />
+            </div>
+          </div>
+          <div class="flex-row">
+            <button id="btnSaveRoute" type="submit" class="btn btn-teal btn-sm">Add / Save Route</button>
+            <button id="btnCancelRouteEdit" type="button" class="btn btn-outline btn-sm hidden">Cancel</button>
+          </div>
+        </form>
+
+        <div id="savedRoutesList" class="stack" style="gap:8px;"></div>
+      </div>
+
+      <!-- Data Tools & Backups -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Data &amp; Backups</h2>
+            <p class="card-sub">All data stays private on your device. Export backups anytime.</p>
+          </div>
+        </div>
+
+        <div class="flex-row">
+          <button id="btnLoadSample" type="button" class="btn btn-soft-teal btn-sm">Load Sample Week</button>
+          <button id="btnExportCsv" type="button" class="btn btn-soft-emerald btn-sm">Export CSV</button>
+          <button id="btnExportJson" type="button" class="btn btn-outline btn-sm">Export JSON Backup</button>
+          <button id="btnImportJson" type="button" class="btn btn-outline btn-sm">Import JSON Backup</button>
+          <button id="btnClearAll" type="button" class="btn btn-soft-rose btn-sm">Clear All Data</button>
+        </div>
+        <input id="jsonImportInput" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Independent rural carrier calculator &bull; Private on-device storage
+    </footer>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="mobile-nav" aria-label="Mobile Navigation">
+    <div class="mobile-nav-grid">
+      <button type="button" class="mob-tab active" data-tab="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mob-tab" data-tab="log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Log</span>
+      </button>
+      <button type="button" class="mob-tab" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <span id="badgeShiftCountMob" class="mob-badge hidden">0</span>
+        <span>History</span>
+      </button>
+      <button type="button" class="mob-tab" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== INSTALL MODAL ==================== -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex-between">
+        <h3 class="card-title">Install Rural Route on Your Phone</h3>
+        <button id="btnCloseInstall" type="button" class="btn btn-outline btn-sm">Close</button>
+      </div>
+      <div id="nativeInstallWrap" class="hidden">
+        <button id="btnNativeInstall" type="button" class="btn btn-emerald btn-full">Install App Now (1-Tap)</button>
+      </div>
+      <div class="section-box">
+        <strong style="font-size:13px;">Android (Chrome)</strong>
+        <p class="card-sub">Open your app link in Chrome &rarr; tap the <strong>⋮</strong> menu &rarr; tap <strong>Add to Home screen</strong> &rarr; <strong>Install</strong>.</p>
+      </div>
+      <div class="section-box">
+        <strong style="font-size:13px;">iPhone (Safari)</strong>
+        <p class="card-sub">Open your app link in Safari &rarr; tap the <strong>Share</strong> icon &rarr; tap <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</p>
+      </div>
+      <p class="card-sub">Runs 100% offline with zero external dependencies. All shifts and routes stay saved privately on your device.</p>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="confirmTitle" class="card-title">Confirm Action</h3>
+      <p id="confirmMessage" class="card-sub" style="font-size:13px;color:var(--text-secondary);"></p>
+      <div class="flex-row" style="justify-content:flex-end;">
+        <button id="btnConfirmCancel" type="button" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="btn btn-rose btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- STORAGE KEYS (PRESERVED FOR COMPATIBILITY) --------------------
+      const KEYS = {
+        SHIFTS: 'usps_tracker_shifts',
+        SETTINGS: 'usps_tracker_settings',
+        ROUTES: 'usps_tracker_routes',
+        CLOCK: 'usps_tracker_clock',
+        THEME: 'usps_tracker_theme',
+      };
+
+      const DEFAULT_SETTINGS = {
+        role: 'RCA / PTF',
+        baseRate: 20.38,
+        otMult: 1.5,
+        emaMileRate: 1.04,
+        emaDailyMin: 41.60,
+        emaAuxHourlyMin: 11.00,
+        defaultBreakMins: 0,
+        payPeriodAnchor: '2026-01-03', // Saturday anchor
+      };
+
+      // -------------------- STATE --------------------
+      let settings = Object.assign({}, DEFAULT_SETTINGS);
+      let shifts = [];
+      let savedRoutes = [];
+      let clockState = null; // { mode, routeId, routeName, gcTask, startMs, onBreak, breakStartMs, breakMsTotal }
+      let pendingReview = null;
+      let activeTab = 'dashboard';
+      let activeTimeframe = 'week';
+      let formEntryType = 'route';
+      let rtTimeMode = 'clock';
+      let gcTimeMode = 'clock';
+      let clockModeSelection = 'route';
+      let clockInterval = null;
+      let confirmAction = null;
+      let deferredInstallPrompt = null;
+      let toastTimer = null;
+
+      // -------------------- UTILITIES --------------------
+      function safeNum(v, fb) {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? n : (fb || 0);
+      }
+
+      function round2(n) {
+        return Math.round((safeNum(n, 0) + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtMoney(n) {
+        const val = round2(n);
+        const sign = val < 0 ? '-' : '';
+        return sign + '$' + Math.abs(val).toFixed(2);
+      }
+
+      function genId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toLocalDateStr(d) {
+        const yr = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const da = String(d.getDate()).padStart(2, '0');
+        return yr + '-' + mo + '-' + da;
+      }
+
+      function parseLocalDate(str) {
+        if (!str || typeof str !== 'string') return new Date();
+        const parts = str.split('-').map(Number);
+        if (parts.length !== 3) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+      }
+
+      function toTimeHHMM(ms) {
+        const d = new Date(ms);
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function formatTime12h(msOrIso) {
+        const d = new Date(msOrIso);
+        return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function formatShortDate(str) {
+        const d = parseLocalDate(str);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function formatFullDate(str) {
+        const d = parseLocalDate(str);
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatDurationHMS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function computeClockHours(startStr, endStr, breakMins) {
+        if (!startStr || !endStr) return 0;
+        const sp = startStr.split(':').map(Number);
+        const ep = endStr.split(':').map(Number);
+        if (sp.length < 2 || ep.length < 2) return 0;
+        let diffMins = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
+        if (diffMins < 0) diffMins += 24 * 60; // overnight shift support
+        diffMins = Math.max(0, diffMins - Math.max(0, safeNum(breakMins, 0)));
+        return round2(diffMins / 60);
+      }
+
+      // Saturday-Friday workweek start date
+      function getWorkweekStart(dateStr) {
+        const d = parseLocalDate(dateStr);
+        const day = d.getDay(); // 0=Sun .. 6=Sat
+        const diffToSat = (day + 1) % 7;
+        d.setDate(d.getDate() - diffToSat);
+        return toLocalDateStr(d);
+      }
+
+      function getWorkweekEnd(weekStartStr) {
+        const d = parseLocalDate(weekStartStr);
+        d.setDate(d.getDate() + 6);
+        return toLocalDateStr(d);
+      }
+
+      function getCurrentPayPeriodBounds() {
+        const todayStr = toLocalDateStr(new Date());
+        const todayMs = parseLocalDate(todayStr).getTime();
+        const anchorStr = getWorkweekStart(settings.payPeriodAnchor || DEFAULT_SETTINGS.payPeriodAnchor);
+        const anchorMs = parseLocalDate(anchorStr).getTime();
+        const dayMs = 86400000;
+        const diffDays = Math.floor((todayMs - anchorMs) / dayMs);
+        const periodIndex = Math.floor(diffDays / 14);
+        const start = parseLocalDate(anchorStr);
+        start.setDate(start.getDate() + periodIndex * 14);
+        const end = new Date(start.getTime());
+        end.setDate(end.getDate() + 13);
+        return { start: toLocalDateStr(start), end: toLocalDateStr(end) };
+      }
+
+      function formatRouteBadge(routeType, dailyEval) {
+        const ev = safeNum(dailyEval, 0);
+        if (routeType === 'K') return Math.round(ev * 5) + 'K';
+        if (routeType === 'J') return Math.round(ev * 5.5) + 'J';
+        if (routeType === 'H') return Math.round(ev * 6) + 'H';
+        if (routeType === 'Aux') return 'AUX';
+        return 'HRLY';
+      }
+
+      // -------------------- TOAST & MODAL --------------------
+      function showToast(msg, type) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.className = 'toast ' + (type || '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function openConfirm(title, msg, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = msg;
+        confirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmAction = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      }
+
+      // -------------------- STORAGE --------------------
+      function loadAllData() {
+        try {
+          const rawS = localStorage.getItem(KEYS.SETTINGS);
+          if (rawS) settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(rawS));
+        } catch (e) {}
+
+        try {
+          const rawSh = localStorage.getItem(KEYS.SHIFTS);
+          if (rawSh) {
+            const parsed = JSON.parse(rawSh);
+            if (Array.isArray(parsed)) shifts = parsed;
+          }
+        } catch (e) {}
+
+        try {
+          const rawR = localStorage.getItem(KEYS.ROUTES);
+          if (rawR) {
+            const parsed = JSON.parse(rawR);
+            if (Array.isArray(parsed)) savedRoutes = parsed;
+          }
+        } catch (e) {}
+
+        try {
+          const rawC = localStorage.getItem(KEYS.CLOCK);
+          if (rawC) clockState = JSON.parse(rawC);
+        } catch (e) {}
+      }
+
+      function saveShifts() {
+        try { localStorage.setItem(KEYS.SHIFTS, JSON.stringify(shifts)); } catch (e) {}
+      }
+
+      function saveSettings() {
+        try { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      }
+
+      function saveRoutes() {
+        try { localStorage.setItem(KEYS.ROUTES, JSON.stringify(savedRoutes)); } catch (e) {}
+      }
+
+      function saveClock() {
+        try {
+          if (clockState) localStorage.setItem(KEYS.CLOCK, JSON.stringify(clockState));
+          else localStorage.removeItem(KEYS.CLOCK);
+        } catch (e) {}
+      }
+
+      // -------------------- PWA ICON & MANIFEST (CANVAS) --------------------
+      function initPwa() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 512;
+          const ctx = c.getContext('2d');
+          // Pine-teal rounded background
+          ctx.fillStyle = '#0f766e';
+          ctx.fillRect(0, 0, 512, 512);
+          // Subtle radial glow
+          const grad = ctx.createRadialGradient(140, 120, 20, 256, 256, 360);
+          grad.addColorStop(0, 'rgba(45, 212, 191, 0.35)');
+          grad.addColorStop(1, 'rgba(11, 79, 74, 0.2)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 512, 512);
+          // Winding rural road
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 72;
+          ctx.beginPath();
+          ctx.moveTo(160, 440);
+          ctx.bezierCurveTo(150, 320, 355, 290, 340, 175);
+          ctx.bezierCurveTo(330, 115, 275, 85, 235, 72);
+          ctx.stroke();
+          // Warm amber lane dashes
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 18;
+          ctx.setLineDash([28, 30]);
+          ctx.beginPath();
+          ctx.moveTo(160, 440);
+          ctx.bezierCurveTo(150, 320, 355, 290, 340, 175);
+          ctx.bezierCurveTo(330, 115, 275, 85, 235, 72);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Emerald clock badge
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.arc(385, 385, 76, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0f766e';
+          ctx.lineWidth = 16;
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 16;
+          ctx.beginPath();
+          ctx.moveTo(385, 345);
+          ctx.lineTo(385, 388);
+          ctx.lineTo(416, 406);
+          ctx.stroke();
+
+          const iconDataUrl = c.toDataURL('image/png');
+          document.getElementById('pwaIconLink').href = iconDataUrl;
+          document.getElementById('faviconLink').href = iconDataUrl;
+
+          const manifest = {
+            name: 'Rural Route Pay & Evaluation Tracker',
+            short_name: 'Rural Route',
+            description: 'Independent rural carrier pay, route evaluation, PS 1234 Green Card, and Annual Leave tracker.',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0b1220',
+            theme_color: '#0f766e',
+            icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+          };
+          const manifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+          document.getElementById('pwaManifestLink').href = manifestUrl;
+        } catch (e) {}
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          document.getElementById('nativeInstallWrap').classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          document.getElementById('nativeInstallWrap').classList.add('hidden');
+          showToast('Rural Route installed!', 'success');
+        });
+      }
+
+      // -------------------- THEME --------------------
+      function applyTheme(mode) {
+        const theme = mode === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem(KEYS.THEME, theme); } catch (e) {}
+        if (activeTab === 'dashboard') renderCanvasChart();
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(KEYS.THEME); } catch (e) {}
+        applyTheme(saved || 'dark');
+      }
+
+      // -------------------- PAY ENGINE --------------------
+      function calculateEma(emaType, miles, customEma, gcHrs, routeActHrs) {
+        const mi = Math.max(0, safeNum(miles, 0));
+        const rate = Math.max(0, safeNum(settings.emaMileRate, 1.04));
+        const dailyMin = Math.max(0, safeNum(settings.emaDailyMin, 41.60));
+        const auxMin = Math.max(0, safeNum(settings.emaAuxHourlyMin, 11.00));
+
+        if (emaType === 'route_pov') {
+          return round2(Math.max(mi * rate, dailyMin));
+        }
+        if (emaType === 'aux_pov') {
+          const hrs = gcHrs > 0 ? gcHrs : routeActHrs;
+          return round2(Math.max(mi * rate, hrs * auxMin));
+        }
+        if (emaType === 'custom') {
+          return round2(Math.max(0, safeNum(customEma, 0)));
+        }
+        return 0;
+      }
+
+      function computeAllWeeks() {
+        const baseRate = Math.max(0, safeNum(settings.baseRate, 20.38));
+        const otMult = Math.max(1, safeNum(settings.otMult, 1.5));
+        const weeksMap = {};
+        const enrichedById = {};
+
+        const ordered = shifts.slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.routeStartTime || a.gcStartTime || '').localeCompare(b.routeStartTime || b.gcStartTime || '');
+        });
+
+        ordered.forEach(function (s) {
+          const wkStart = getWorkweekStart(s.date);
+          if (!weeksMap[wkStart]) {
+            weeksMap[wkStart] = {
+              weekStart: wkStart,
+              weekEnd: getWorkweekEnd(wkStart),
+              shifts: [],
+              totalRouteActual: 0,
+              totalGcActual: 0,
+              totalActualHours: 0,
+              isOver40: false,
+            };
+          }
+          weeksMap[wkStart].shifts.push(s);
+        });
+
+        Object.keys(weeksMap).forEach(function (wkKey) {
+          const wk = weeksMap[wkKey];
+          wk.shifts.forEach(function (s) {
+            const isLeave = s.entryType === 'leave';
+            const rAct = (s.entryType === 'greencard' || isLeave) ? 0 : Math.max(0, safeNum(s.routeActualHours, 0));
+            const gcAct = (s.entryType === 'route' || isLeave) ? 0 : Math.max(0, safeNum(s.gcHours, 0));
+            wk.totalRouteActual = round2(wk.totalRouteActual + rAct);
+            wk.totalGcActual = round2(wk.totalGcActual + gcAct);
+            wk.totalActualHours = round2(wk.totalActualHours + rAct + gcAct);
+          });
+
+          wk.isOver40 = wk.totalActualHours > 40.0;
+          let runningActual = 0;
+
+          wk.shifts.forEach(function (s) {
+            const isLeave = s.entryType === 'leave';
+            const leaveHrs = isLeave ? Math.max(0, safeNum(s.annualLeaveHours, 0)) : 0;
+            const rAct = (s.entryType === 'greencard' || isLeave) ? 0 : Math.max(0, safeNum(s.routeActualHours, 0));
+            const gcAct = (s.entryType === 'route' || isLeave) ? 0 : Math.max(0, safeNum(s.gcHours, 0));
+            const totalAct = round2(rAct + gcAct);
+            const rEval = (s.entryType === 'greencard' || isLeave) ? 0 : (s.routeType === 'Hourly' ? rAct : Math.max(0, safeNum(s.evalHours, 0)));
+            const emaPay = isLeave ? 0 : calculateEma(s.emaType || 'none', s.miles, s.customEma, gcAct, rAct);
+            const leavePay = round2(leaveHrs * baseRate);
+
+            let routeWages = 0;
+            let gcPay = 0;
+            let otPay = 0;
+            let totalWagesAndOt = 0;
+
+            if (!isLeave) {
+              if (!wk.isOver40) {
+                routeWages = round2(rEval * baseRate);
+                gcPay = round2(gcAct * baseRate);
+                otPay = 0;
+                totalWagesAndOt = round2(routeWages + gcPay);
+              } else {
+                const prev = runningActual;
+                const next = runningActual + totalAct;
+                const straightPortion = Math.max(0, Math.min(40, next) - Math.min(40, prev));
+                const otPortion = Math.max(0, totalAct - straightPortion);
+                const straightPay = round2(straightPortion * baseRate);
+                otPay = round2(otPortion * baseRate * otMult);
+                totalWagesAndOt = round2(straightPay + otPay);
+                const gcRatio = totalAct > 0 ? gcAct / totalAct : 0;
+                gcPay = round2(totalWagesAndOt * gcRatio);
+                routeWages = round2(straightPay * (1 - gcRatio));
+              }
+              runningActual += totalAct;
+            }
+
+            const grossPay = round2(totalWagesAndOt + leavePay + emaPay);
+            const effRate = totalAct > 0 ? round2(totalWagesAndOt / totalAct) : 0;
+            const timeSaved = (s.entryType === 'greencard' || isLeave || s.routeType === 'Hourly') ? 0 : round2(rEval - rAct);
+
+            enrichedById[s.id] = {
+              shift: s,
+              weekStart: wk.weekStart,
+              weekEnd: wk.weekEnd,
+              isOver40: wk.isOver40,
+              routeActual: rAct,
+              gcActual: gcAct,
+              leaveHours: leaveHrs,
+              totalActual: totalAct,
+              routeEval: rEval,
+              payableEvalPlusGc: round2(rEval + gcAct),
+              timeSaved: timeSaved,
+              routeWages: routeWages,
+              gcPay: gcPay,
+              otPay: otPay,
+              leavePay: leavePay,
+              totalWagesAndOt: totalWagesAndOt,
+              emaPay: emaPay,
+              grossPay: grossPay,
+              effectiveRate: effRate,
+              badge: isLeave ? 'AL' : s.entryType === 'greencard' ? '1234' : formatRouteBadge(s.routeType, rEval),
+            };
+          });
+        });
+
+        return { weeksMap: weeksMap, enrichedById: enrichedById };
+      }
+
+      function getFilteredShifts() {
+        const todayStr = toLocalDateStr(new Date());
+        if (activeTimeframe === 'all') return shifts.slice();
+        if (activeTimeframe === 'week') {
+          const wkStart = getWorkweekStart(todayStr);
+          const wkEnd = getWorkweekEnd(wkStart);
+          return shifts.filter(function (s) { return s.date >= wkStart && s.date <= wkEnd; });
+        }
+        if (activeTimeframe === 'payperiod') {
+          const pp = getCurrentPayPeriodBounds();
+          return shifts.filter(function (s) { return s.date >= pp.start && s.date <= pp.end; });
+        }
+        if (activeTimeframe === '30days') {
+          const d = new Date();
+          d.setDate(d.getDate() - 29);
+          const cutoff = toLocalDateStr(d);
+          return shifts.filter(function (s) { return s.date >= cutoff && s.date <= todayStr; });
+        }
+        return shifts.slice();
+      }
+
+      // -------------------- SAVED ROUTES --------------------
+      function upsertSavedRoute(name, routeType, evalHours, defaultMiles) {
+        const clean = (name || '').trim();
+        if (!clean) return;
+        const idx = savedRoutes.findIndex(function (r) { return r.name.toLowerCase() === clean.toLowerCase(); });
+        const rec = {
+          id: idx !== -1 ? savedRoutes[idx].id : genId('rt'),
+          name: clean,
+          routeType: routeType || 'K',
+          evalHours: round2(safeNum(evalHours, 0)),
+          defaultMiles: round2(safeNum(defaultMiles, 0)),
+        };
+        if (idx !== -1) savedRoutes[idx] = rec;
+        else savedRoutes.push(rec);
+        saveRoutes();
+        populateRouteDropdowns();
+        renderSavedRoutesList();
+      }
+
+      function populateRouteDropdowns() {
+        const sorted = savedRoutes.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+        ['punchRouteSelect', 'reviewRouteSelect', 'quickRouteSelect', 'leaveRouteSelect'].forEach(function (id) {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          const prev = sel.value;
+          sel.innerHTML = '<option value="">-- Choose Saved Route --</option>';
+          sorted.forEach(function (r) {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            opt.textContent = r.name + ' [' + formatRouteBadge(r.routeType, r.evalHours) + '] ' + safeNum(r.evalHours, 0).toFixed(2) + 'h' + (r.defaultMiles > 0 ? ' (' + r.defaultMiles + ' mi)' : '');
+            sel.appendChild(opt);
+          });
+          if (prev && sorted.some(function (r) { return r.id === prev; })) sel.value = prev;
+        });
+      }
+
+      function renderSavedRoutesList() {
+        const wrap = document.getElementById('savedRoutesList');
+        if (savedRoutes.length === 0) {
+          wrap.innerHTML = '<p class="card-sub">No saved routes yet. Add one above or check "Remember this route" when logging a shift.</p>';
+          return;
+        }
+        const sorted = savedRoutes.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+        wrap.innerHTML = sorted.map(function (r) {
+          const badge = formatRouteBadge(r.routeType, r.evalHours);
+          return (
+            '<div class="flex-between" style="padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);">' +
+            '<div>' +
+            '<div class="flex-row"><strong>' + escHtml(r.name) + '</strong><span class="pill pill-teal">' + escHtml(badge) + '</span></div>' +
+            '<div class="card-sub mono">' + safeNum(r.evalHours, 0).toFixed(2) + ' hrs/day' + (r.defaultMiles > 0 ? ' &bull; ' + r.defaultMiles + ' mi' : '') + '</div>' +
+            '</div>' +
+            '<div class="flex-row">' +
+            '<button type="button" class="btn btn-outline btn-sm sr-edit-btn" data-id="' + escHtml(r.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-soft-rose btn-sm sr-del-btn" data-id="' + escHtml(r.id) + '">Delete</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // -------------------- LIVE PUNCH CLOCK --------------------
+      function getElapsedClockMs() {
+        if (!clockState) return 0;
+        const now = Date.now();
+        let totalBreak = safeNum(clockState.breakMsTotal, 0);
+        if (clockState.onBreak && clockState.breakStartMs) {
+          totalBreak += (now - clockState.breakStartMs);
+        }
+        return Math.max(0, (now - clockState.startMs) - totalBreak);
+      }
+
+      function getBreakMinutes() {
+        if (!clockState) return 0;
+        let totalBreak = safeNum(clockState.breakMsTotal, 0);
+        if (clockState.onBreak && clockState.breakStartMs) {
+          totalBreak += (Date.now() - clockState.breakStartMs);
+        }
+        return Math.round(totalBreak / 60000);
+      }
+
+      function closeActiveBreakIfRunning() {
+        if (!clockState || !clockState.onBreak || !clockState.breakStartMs) return;
+        const endMs = Date.now();
+        const elapsedMs = Math.max(0, endMs - clockState.breakStartMs);
+        const mins = Math.round(elapsedMs / 60000);
+        clockState.breakMsTotal = safeNum(clockState.breakMsTotal, 0) + elapsedMs;
+        if (!Array.isArray(clockState.breaks)) clockState.breaks = [];
+        clockState.breaks.push({
+          startIso: new Date(clockState.breakStartMs).toISOString(),
+          endIso: new Date(endMs).toISOString(),
+          minutes: mins,
+        });
+        clockState.onBreak = false;
+        clockState.breakStartMs = null;
+      }
+
+      function setClockModeUI(mode) {
+        clockModeSelection = mode === 'greencard' ? 'greencard' : 'route';
+        document.querySelectorAll('[data-clock-mode]').forEach(function (btn) {
+          const isAct = btn.dataset.clockMode === clockModeSelection;
+          btn.className = 'seg-btn ' + (isAct ? (clockModeSelection === 'greencard' ? 'active-emerald' : 'active-teal') : '');
+        });
+        document.getElementById('clockRouteInputs').classList.toggle('hidden', clockModeSelection === 'greencard');
+        document.getElementById('clockGcInputs').classList.toggle('hidden', clockModeSelection !== 'greencard');
+        const btn = document.getElementById('btnPunchIn');
+        btn.className = 'btn btn-lg btn-full ' + (clockModeSelection === 'greencard' ? 'btn-emerald' : 'btn-teal');
+        btn.textContent = clockModeSelection === 'greencard' ? 'Punch In — Start Green Card (1234)' : 'Punch In — Start Route Shift';
+        document.getElementById('punchClockCard').classList.toggle('gc-theme', clockModeSelection === 'greencard');
+      }
+
+      function renderPunchClock() {
+        const isRunning = Boolean(clockState);
+        document.getElementById('clockModeToggleWrap').classList.toggle('hidden', isRunning);
+        document.getElementById('clockIdleControls').classList.toggle('hidden', isRunning);
+        document.getElementById('clockActiveControls').classList.toggle('hidden', !isRunning);
+
+        const hdrPill = document.getElementById('headerPunchPill');
+        const hdrGcBadge = document.getElementById('headerPunchGcBadge');
+        const hdrBreakBadge = document.getElementById('headerPunchBreakBadge');
+        const statusPill = document.getElementById('clockStatusPill');
+
+        const breakPanel = document.getElementById('breakClockPanel');
+        const btnBreakIn = document.getElementById('btnBreakPunchIn');
+        const btnBreakOut = document.getElementById('btnBreakPunchOut');
+        const breakHelper = document.getElementById('breakHelperText');
+        const breakActivePill = document.getElementById('breakActivePill');
+        const breakTotalLabel = document.getElementById('breakTotalLabel');
+        const breakLogList = document.getElementById('breakLogList');
+
+        if (!isRunning) {
+          hdrPill.classList.add('hidden');
+          hdrPill.classList.remove('break-mode');
+          hdrBreakBadge.classList.add('hidden');
+          statusPill.textContent = pendingReview ? 'Review & Save Shift' : 'Ready to Punch In';
+          statusPill.className = 'pill ' + (pendingReview ? 'pill-amber' : 'pill-teal');
+
+          breakPanel.classList.remove('on-break');
+          btnBreakIn.disabled = true;
+          btnBreakOut.disabled = true;
+          btnBreakOut.classList.remove('btn-pulse');
+          breakHelper.textContent = 'Punch into a shift to track breaks';
+          breakHelper.classList.remove('hidden');
+          breakActivePill.classList.add('hidden');
+          breakTotalLabel.textContent = 'Total Break: 0 min';
+          breakLogList.classList.add('hidden');
+          breakLogList.innerHTML = '';
+
+          setClockModeUI(clockModeSelection);
+          return;
+        }
+
+        const isGc = clockState.mode === 'greencard';
+        const onBreak = Boolean(clockState.onBreak);
+        document.getElementById('punchClockCard').classList.toggle('gc-theme', isGc);
+        hdrPill.classList.remove('hidden');
+        hdrPill.classList.toggle('gc-mode', isGc && !onBreak);
+        hdrPill.classList.toggle('break-mode', onBreak);
+        hdrGcBadge.classList.toggle('hidden', !isGc);
+        hdrBreakBadge.classList.toggle('hidden', !onBreak);
+
+        statusPill.textContent = onBreak ? 'ON BREAK' : (isGc ? 'Clocked In: Green Card' : 'Clocked In: Route');
+        statusPill.className = 'pill ' + (onBreak ? 'pill-amber' : (isGc ? 'pill-emerald' : 'pill-teal'));
+
+        document.getElementById('clockActiveLabel').textContent = isGc
+          ? 'Green Card (1234): ' + (clockState.gcTask || 'Aux Assist')
+          : 'Route Shift: ' + (clockState.routeName || 'Unassigned Route');
+
+        document.getElementById('clockBreakBadge').classList.toggle('hidden', !onBreak);
+        document.getElementById('btnSwitchToGc').classList.toggle('hidden', isGc);
+
+        // Update Unpaid Break Clock panel
+        breakPanel.classList.toggle('on-break', onBreak);
+        btnBreakIn.disabled = onBreak;
+        btnBreakOut.disabled = !onBreak;
+        btnBreakOut.classList.toggle('btn-pulse', onBreak);
+        breakHelper.textContent = onBreak
+          ? 'Shift timer paused — tap Break Punch Out when you resume working'
+          : 'Tap Break Punch In to start an unpaid break';
+        breakHelper.classList.remove('hidden');
+        breakActivePill.classList.toggle('hidden', !onBreak);
+
+        const loggedBreaks = Array.isArray(clockState.breaks) ? clockState.breaks : [];
+        if (loggedBreaks.length > 0) {
+          breakLogList.classList.remove('hidden');
+          breakLogList.innerHTML = loggedBreaks.map(function (b, idx) {
+            return (
+              '<div class="break-log-item">' +
+              '<span>Break #' + (idx + 1) + ': ' + escHtml(formatTime12h(b.startIso)) + ' &ndash; ' + escHtml(formatTime12h(b.endIso)) + '</span>' +
+              '<strong class="mono">' + safeNum(b.minutes, 0) + 'm</strong>' +
+              '</div>'
+            );
+          }).join('');
+        } else {
+          breakLogList.classList.add('hidden');
+          breakLogList.innerHTML = '';
+        }
+
+        updateClockTick();
+      }
+
+      function updateClockTick() {
+        if (!clockState) return;
+        const hms = formatDurationHMS(getElapsedClockMs());
+        const breakMins = getBreakMinutes();
+        document.getElementById('clockTimerDisplay').textContent = hms;
+        document.getElementById('headerPunchTimer').textContent = hms;
+        document.getElementById('clockStartedMeta').textContent =
+          'Started ' + toTimeHHMM(clockState.startMs) + ' • Break: ' + breakMins + 'm';
+        document.getElementById('breakTotalLabel').textContent = 'Total Break: ' + breakMins + ' min';
+
+        if (clockState.onBreak && clockState.breakStartMs) {
+          const curBreakMs = Math.max(0, Date.now() - clockState.breakStartMs);
+          document.getElementById('breakLiveTimer').textContent = formatDurationHMS(curBreakMs);
+        }
+      }
+
+      function punchIn(mode, routeId, routeName, gcTask) {
+        pendingReview = null;
+        document.getElementById('clockReviewBar').classList.add('hidden');
+        clockState = {
+          mode: mode === 'greencard' ? 'greencard' : 'route',
+          routeId: routeId || '',
+          routeName: (routeName || '').trim(),
+          gcTask: (gcTask || '').trim(),
+          startMs: Date.now(),
+          onBreak: false,
+          breakStartMs: null,
+          breakMsTotal: 0,
+          breaks: [],
+        };
+        saveClock();
+        renderPunchClock();
+        ensureClockTicker();
+        showToast(clockState.mode === 'greencard' ? 'Punched in on Green Card (1234)!' : 'Punched in on Route Shift!', 'success');
+      }
+
+      function punchOutToReview() {
+        if (!clockState) return;
+        closeActiveBreakIfRunning();
+        const endMs = Date.now();
+        const breakMins = getBreakMinutes();
+        const startStr = toTimeHHMM(clockState.startMs);
+        const endStr = toTimeHHMM(endMs);
+        const netHrs = Math.max(0.01, round2(getElapsedClockMs() / 3600000));
+        const matchedRoute = savedRoutes.find(function (r) {
+          return (clockState.routeId && r.id === clockState.routeId) ||
+            (clockState.routeName && r.name.toLowerCase() === clockState.routeName.toLowerCase());
+        });
+
+        pendingReview = {
+          mode: clockState.mode,
+          date: toLocalDateStr(new Date(clockState.startMs)),
+          startTime: startStr,
+          endTime: endStr,
+          rawElapsedMs: endMs - clockState.startMs,
+          breakMins: breakMins,
+          netHours: netHrs,
+          routeId: matchedRoute ? matchedRoute.id : '',
+          routeName: matchedRoute ? matchedRoute.name : (clockState.routeName || 'Route 1'),
+          routeType: matchedRoute ? matchedRoute.routeType : 'K',
+          evalHours: matchedRoute ? safeNum(matchedRoute.evalHours, 8.60) : 8.60,
+          miles: matchedRoute ? safeNum(matchedRoute.defaultMiles, 0) : 0,
+          gcTask: clockState.gcTask || 'Green Card Assist',
+        };
+
+        clockState = null;
+        saveClock();
+        ensureClockTicker();
+        renderPunchClock();
+        renderReviewBar();
+      }
+
+      function renderReviewBar() {
+        const bar = document.getElementById('clockReviewBar');
+        if (!pendingReview) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        const isGc = pendingReview.mode === 'greencard';
+        document.getElementById('reviewModeBadge').textContent = isGc ? 'Green Card (1234)' : 'Route Shift';
+        document.getElementById('reviewModeBadge').className = 'pill ' + (isGc ? 'pill-emerald' : 'pill-teal');
+        document.getElementById('reviewRouteRow').classList.toggle('hidden', isGc);
+        document.getElementById('reviewGcRow').classList.toggle('hidden', !isGc);
+
+        document.getElementById('reviewRouteSelect').value = pendingReview.routeId || '';
+        document.getElementById('reviewEvalInput').value = safeNum(pendingReview.evalHours, 8.60).toFixed(2);
+        document.getElementById('reviewMilesInput').value = safeNum(pendingReview.miles, 0);
+        document.getElementById('reviewGcTaskInput').value = pendingReview.gcTask || '';
+
+        const net = Math.max(0.01, round2((pendingReview.rawElapsedMs - pendingReview.breakMins * 60000) / 3600000));
+        pendingReview.netHours = net;
+        document.getElementById('reviewSummaryLine').textContent =
+          pendingReview.date + ' • ' + pendingReview.startTime + ' - ' + pendingReview.endTime + ' • Break: ' + pendingReview.breakMins + 'm';
+        document.getElementById('reviewNetHoursPill').textContent = 'Net: ' + net.toFixed(2) + ' hrs';
+      }
+
+      function saveReviewImmediately() {
+        if (!pendingReview) return;
+        const isGc = pendingReview.mode === 'greencard';
+        const selId = document.getElementById('reviewRouteSelect').value;
+        const found = savedRoutes.find(function (r) { return r.id === selId; });
+        const routeName = isGc ? 'Green Card (1234)' : (found ? found.name : pendingReview.routeName);
+        const routeType = isGc ? 'Hourly' : (found ? found.routeType : pendingReview.routeType);
+        const evalHrs = isGc ? 0 : round2(safeNum(document.getElementById('reviewEvalInput').value, 8.60));
+        const miles = isGc ? 0 : round2(safeNum(document.getElementById('reviewMilesInput').value, 0));
+        const gcTask = isGc ? (document.getElementById('reviewGcTaskInput').value.trim() || 'Green Card Assist') : '';
+
+        shifts.push({
+          id: genId('shf'),
+          date: pendingReview.date,
+          entryType: isGc ? 'greencard' : 'route',
+          routeName: routeName,
+          routeType: routeType,
+          routeEntryMode: 'clock',
+          routeStartTime: isGc ? '' : pendingReview.startTime,
+          routeEndTime: isGc ? '' : pendingReview.endTime,
+          routeBreakMins: isGc ? 0 : pendingReview.breakMins,
+          routeActualHours: isGc ? 0 : pendingReview.netHours,
+          evalHours: evalHrs,
+          gcEntryMode: 'clock',
+          gcStartTime: isGc ? pendingReview.startTime : '',
+          gcEndTime: isGc ? pendingReview.endTime : '',
+          gcBreakMins: isGc ? pendingReview.breakMins : 0,
+          gcHours: isGc ? pendingReview.netHours : 0,
+          gcTask: gcTask,
+          annualLeaveHours: 0,
+          emaType: (!isGc && miles > 0) ? 'route_pov' : 'none',
+          miles: miles,
+          customEma: 0,
+          notes: 'Logged via Live Time Clock',
+        });
+
+        saveShifts();
+        pendingReview = null;
+        renderReviewBar();
+        renderPunchClock();
+        renderAll();
+        showToast('Shift saved!', 'success');
+      }
+
+      // -------------------- SHIFT FORM --------------------
+      function setFormEntryType(type) {
+        formEntryType = (type === 'greencard' || type === 'both' || type === 'leave') ? type : 'route';
+        document.querySelectorAll('.entry-type-btn').forEach(function (btn) {
+          const isAct = btn.dataset.entry === formEntryType;
+          const cls = formEntryType === 'leave' ? 'active-sky' : formEntryType === 'greencard' ? 'active-emerald' : 'active-teal';
+          btn.className = 'seg-btn entry-type-btn ' + (isAct ? cls : '');
+        });
+
+        const showRoute = formEntryType === 'route' || formEntryType === 'both';
+        const showGc = formEntryType === 'greencard' || formEntryType === 'both';
+        const showLeave = formEntryType === 'leave';
+
+        document.getElementById('secRoute').classList.toggle('hidden', !showRoute);
+        document.getElementById('secGreenCard').classList.toggle('hidden', !showGc);
+        document.getElementById('secLeave').classList.toggle('hidden', !showLeave);
+        document.getElementById('secEma').classList.toggle('hidden', showLeave);
+        updateFormPreviews();
+      }
+
+      function setRouteTimeMode(mode) {
+        rtTimeMode = mode === 'decimal' ? 'decimal' : 'clock';
+        document.querySelectorAll('.rt-mode-btn').forEach(function (b) {
+          const act = b.dataset.mode === rtTimeMode;
+          b.className = 'btn btn-sm rt-mode-btn ' + (act ? 'btn-teal' : 'btn-outline');
+        });
+        document.getElementById('rtClockInputs').classList.toggle('hidden', rtTimeMode !== 'clock');
+        document.getElementById('rtDecimalInputs').classList.toggle('hidden', rtTimeMode !== 'decimal');
+        updateFormPreviews();
+      }
+
+      function setGcTimeMode(mode) {
+        gcTimeMode = mode === 'decimal' ? 'decimal' : 'clock';
+        document.querySelectorAll('.gc-mode-btn').forEach(function (b) {
+          const act = b.dataset.mode === gcTimeMode;
+          b.className = 'btn btn-sm gc-mode-btn ' + (act ? 'btn-emerald' : 'btn-outline');
+        });
+        document.getElementById('gcClockInputs').classList.toggle('hidden', gcTimeMode !== 'clock');
+        document.getElementById('gcDecimalInputs').classList.toggle('hidden', gcTimeMode !== 'decimal');
+        updateFormPreviews();
+      }
+
+      function updateFormPreviews() {
+        const rType = document.getElementById('shiftRouteType').value;
+        const ev = safeNum(document.getElementById('shiftEvalHours').value, 0);
+        document.getElementById('liveRouteBadge').textContent = formatRouteBadge(rType, ev);
+
+        const rAct = rtTimeMode === 'clock'
+          ? computeClockHours(document.getElementById('shiftStartTime').value, document.getElementById('shiftEndTime').value, document.getElementById('shiftBreakMins').value)
+          : Math.max(0, round2(safeNum(document.getElementById('shiftActualDecimal').value, 0)));
+        document.getElementById('rtComputedPreview').textContent = 'Net Actual: ' + rAct.toFixed(2) + ' hrs';
+
+        const gcHrs = gcTimeMode === 'clock'
+          ? computeClockHours(document.getElementById('gcStartTime').value, document.getElementById('gcEndTime').value, document.getElementById('gcBreakMins').value)
+          : Math.max(0, round2(safeNum(document.getElementById('gcDecimalHours').value, 0)));
+        document.getElementById('gcComputedPreview').textContent = 'GC Hours: ' + gcHrs.toFixed(2) + ' hrs';
+
+        const emaType = document.getElementById('shiftEmaType').value;
+        document.getElementById('emaMilesWrap').classList.toggle('hidden', emaType !== 'route_pov' && emaType !== 'aux_pov');
+        document.getElementById('emaCustomWrap').classList.toggle('hidden', emaType !== 'custom');
+
+        const estEma = calculateEma(
+          emaType,
+          document.getElementById('shiftMiles').value,
+          document.getElementById('shiftCustomEma').value,
+          (formEntryType === 'route' || formEntryType === 'leave') ? 0 : gcHrs,
+          (formEntryType === 'greencard' || formEntryType === 'leave') ? 0 : rAct
+        );
+        document.getElementById('emaComputedPreview').textContent = 'Est. EMA: ' + fmtMoney(estEma);
+
+        const leaveHrs = Math.max(0, safeNum(document.getElementById('annualLeaveHours').value, 0));
+        const leavePay = round2(leaveHrs * Math.max(0, safeNum(settings.baseRate, 20.38)));
+        document.getElementById('leavePayPreview').textContent = 'Est. Leave Pay: ' + fmtMoney(leavePay);
+      }
+
+      function resetShiftForm() {
+        const defBreak = Math.max(0, safeNum(settings.defaultBreakMins, 0));
+        document.getElementById('editShiftId').value = '';
+        document.getElementById('shiftFormTitle').textContent = 'Log Rural Route Shift';
+        document.getElementById('btnSubmitShift').textContent = 'Save Shift Entry';
+        document.getElementById('btnCancelEdit').classList.add('hidden');
+        document.getElementById('routeAutoFillPill').classList.add('hidden');
+
+        document.getElementById('shiftDate').value = toLocalDateStr(new Date());
+        document.getElementById('quickRouteSelect').value = '';
+        document.getElementById('shiftRouteName').value = '';
+        document.getElementById('shiftRouteType').value = 'K';
+        document.getElementById('shiftEvalHours').value = '8.60';
+        document.getElementById('shiftStartTime').value = '07:30';
+        document.getElementById('shiftEndTime').value = '15:00';
+        document.getElementById('shiftBreakMins').value = String(defBreak);
+        document.getElementById('shiftActualDecimal').value = '';
+        document.getElementById('gcTaskInput').value = '';
+        document.getElementById('gcStartTime').value = '15:00';
+        document.getElementById('gcEndTime').value = '16:30';
+        document.getElementById('gcBreakMins').value = String(defBreak);
+        document.getElementById('gcDecimalHours').value = '';
+        document.getElementById('leaveRouteSelect').value = '';
+        document.getElementById('annualLeaveHours').value = '8.00';
+        document.getElementById('shiftEmaType').value = 'none';
+        document.getElementById('shiftMiles').value = '0';
+        document.getElementById('shiftCustomEma').value = '0';
+        document.getElementById('shiftNotes').value = '';
+        document.getElementById('rememberRouteCheckbox').checked = true;
+
+        setRouteTimeMode('clock');
+        setGcTimeMode('clock');
+        setFormEntryType('route');
+      }
+
+      function loadShiftIntoForm(shiftId) {
+        const s = shifts.find(function (x) { return x.id === shiftId; });
+        if (!s) return;
+        resetShiftForm();
+        document.getElementById('editShiftId').value = s.id;
+        document.getElementById('shiftFormTitle').textContent = 'Edit Shift Entry';
+        document.getElementById('btnSubmitShift').textContent = 'Update Shift Entry';
+        document.getElementById('btnCancelEdit').classList.remove('hidden');
+        document.getElementById('shiftDate').value = s.date;
+        document.getElementById('shiftNotes').value = s.notes || '';
+        setFormEntryType(s.entryType || 'route');
+
+        if (s.entryType === 'leave') {
+          document.getElementById('annualLeaveHours').value = safeNum(s.annualLeaveHours, 8.0).toFixed(2);
+        } else if (s.entryType !== 'greencard') {
+          document.getElementById('shiftRouteName').value = s.routeName || '';
+          document.getElementById('shiftRouteType').value = s.routeType || 'K';
+          document.getElementById('shiftEvalHours').value = safeNum(s.evalHours, 0);
+          if (s.routeEntryMode === 'decimal' || !s.routeStartTime || !s.routeEndTime) {
+            setRouteTimeMode('decimal');
+            document.getElementById('shiftActualDecimal').value = safeNum(s.routeActualHours, 0);
+          } else {
+            setRouteTimeMode('clock');
+            document.getElementById('shiftStartTime').value = s.routeStartTime;
+            document.getElementById('shiftEndTime').value = s.routeEndTime;
+            document.getElementById('shiftBreakMins').value = safeNum(s.routeBreakMins, 0);
+          }
+        }
+
+        if (s.entryType === 'greencard' || s.entryType === 'both') {
+          document.getElementById('gcTaskInput').value = s.gcTask || '';
+          if (s.gcEntryMode === 'decimal' || !s.gcStartTime || !s.gcEndTime) {
+            setGcTimeMode('decimal');
+            document.getElementById('gcDecimalHours').value = safeNum(s.gcHours, 0);
+          } else {
+            setGcTimeMode('clock');
+            document.getElementById('gcStartTime').value = s.gcStartTime;
+            document.getElementById('gcEndTime').value = s.gcEndTime;
+            document.getElementById('gcBreakMins').value = safeNum(s.gcBreakMins, 0);
+          }
+        }
+
+        if (s.entryType !== 'leave') {
+          document.getElementById('shiftEmaType').value = s.emaType || 'none';
+          document.getElementById('shiftMiles').value = safeNum(s.miles, 0);
+          document.getElementById('shiftCustomEma').value = safeNum(s.customEma, 0);
+        }
+
+        updateFormPreviews();
+        switchTab('log');
+      }
+
+      // -------------------- DASHBOARD & NATIVE CANVAS CHART --------------------
+      let lastChartData = null;
+
+      function renderCanvasChart() {
+        const canvas = document.getElementById('hoursCanvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(100, 116, 139, 0.18)';
+        const textColor = isDark ? '#94a3b8' : '#475569';
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (!lastChartData || lastChartData.labels.length === 0) {
+          ctx.fillStyle = textColor;
+          ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = 'center';
+          ctx.fillText('No shifts logged in this timeframe yet.', W / 2, H / 2);
+          return;
+        }
+
+        const pad = { top: 14, right: 12, bottom: 30, left: 36 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        let maxVal = 4;
+        lastChartData.series.forEach(function (s) {
+          s.data.forEach(function (v) { if (v > maxVal) maxVal = v; });
+        });
+        maxVal = Math.ceil(maxVal / 2) * 2;
+
+        // Horizontal grid lines & Y labels
+        ctx.font = '600 11px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const val = (maxVal / steps) * i;
+          const y = pad.top + plotH - (val / maxVal) * plotH;
+          ctx.strokeStyle = gridColor;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+          ctx.fillStyle = textColor;
+          ctx.fillText(val.toFixed(0) + 'h', pad.left - 6, y);
+        }
+
+        const nDays = lastChartData.labels.length;
+        const groupW = plotW / nDays;
+        const activeSeries = lastChartData.series;
+        const barGap = 2;
+        const maxBarW = Math.min(18, Math.max(4, (groupW * 0.78 - barGap * (activeSeries.length - 1)) / activeSeries.length));
+        const totalBarsW = activeSeries.length * maxBarW + (activeSeries.length - 1) * barGap;
+
+        for (let d = 0; d < nDays; d++) {
+          const groupCenter = pad.left + groupW * d + groupW / 2;
+          const startX = groupCenter - totalBarsW / 2;
+
+          activeSeries.forEach(function (ser, si) {
+            const val = ser.data[d] || 0;
+            if (val <= 0) return;
+            const barH = (val / maxVal) * plotH;
+            const x = startX + si * (maxBarW + barGap);
+            const y = pad.top + plotH - barH;
+            ctx.fillStyle = ser.color;
+            const r = Math.min(4, maxBarW / 2, barH);
+            ctx.beginPath();
+            ctx.moveTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.arcTo(x + maxBarW, y, x + maxBarW, y + r, r);
+            ctx.lineTo(x + maxBarW, pad.top + plotH);
+            ctx.lineTo(x, pad.top + plotH);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          // X-axis label
+          const skip = nDays > 10 ? Math.ceil(nDays / 8) : 1;
+          if (d % skip === 0 || d === nDays - 1) {
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(lastChartData.labels[d], groupCenter, pad.top + plotH + 8);
+          }
+        }
+      }
+
+      function renderAll() {
+        const payData = computeAllWeeks();
+        const weeksMap = payData.weeksMap;
+        const enrichedById = payData.enrichedById;
+
+        // Badges & Empty State
+        document.getElementById('badgeShiftCount').textContent = shifts.length;
+        const mobBadge = document.getElementById('badgeShiftCountMob');
+        mobBadge.textContent = shifts.length;
+        mobBadge.classList.toggle('hidden', shifts.length === 0);
+        document.getElementById('emptyStateBanner').classList.toggle('hidden', shifts.length > 0);
+
+        document.getElementById('activeRateMeta').textContent =
+          (settings.role || 'RCA / PTF') + ' • ' + fmtMoney(settings.baseRate) + '/hr';
+
+        // Current Workweek 40-hr Progress
+        const curWkStart = getWorkweekStart(toLocalDateStr(new Date()));
+        const curWkEnd = getWorkweekEnd(curWkStart);
+        const wk = weeksMap[curWkStart] || { totalRouteActual: 0, totalGcActual: 0, totalActualHours: 0, isOver40: false };
+
+        document.getElementById('weekRangeLabel').textContent =
+          formatShortDate(curWkStart) + ' – ' + formatShortDate(curWkEnd) + ' • Route Actual + Green Card Actual toward 40.00-hr OT rule';
+
+        const pctRoute = Math.min(100, (wk.totalRouteActual / 40) * 100);
+        const pctGc = Math.min(100 - pctRoute, (wk.totalGcActual / 40) * 100);
+        document.getElementById('barRouteActual').style.width = pctRoute.toFixed(1) + '%';
+        document.getElementById('barGcActual').style.width = pctGc.toFixed(1) + '%';
+
+        document.getElementById('wkWorkedHrs').textContent = wk.totalActualHours.toFixed(2);
+        document.getElementById('wkRouteHrs').textContent = wk.totalRouteActual.toFixed(2);
+        document.getElementById('wkGcHrs').textContent = wk.totalGcActual.toFixed(2);
+
+        const modePill = document.getElementById('payModePill');
+        if (wk.isOver40) {
+          modePill.textContent = 'Actual + 1.5x OT Mode';
+          modePill.className = 'pill pill-amber';
+          document.getElementById('wkRemainingText').textContent = round2(wk.totalActualHours - 40).toFixed(2) + ' hrs OT';
+        } else {
+          modePill.textContent = 'Evaluated Pay Mode';
+          modePill.className = 'pill pill-teal';
+          document.getElementById('wkRemainingText').textContent = round2(40 - wk.totalActualHours).toFixed(2) + ' hrs under 40';
+        }
+
+        // KPIs, Chart Data, Route Performance
+        const filtered = getFilteredShifts();
+        let sumRouteWages = 0, sumGcPay = 0, sumOt = 0, sumLeavePay = 0, sumEma = 0;
+        let sumWagesOt = 0, sumActual = 0, sumPayableEvalGc = 0;
+        let gcCount = 0, gcHours = 0, leaveCount = 0, leaveHours = 0;
+        let evalCount = 0, sumSaved = 0;
+        const routeStats = {};
+        const byDay = {};
+
+        filtered.forEach(function (s) {
+          const info = enrichedById[s.id];
+          if (!info) return;
+
+          sumRouteWages += info.routeWages;
+          sumGcPay += info.gcPay;
+          sumOt += info.otPay;
+          sumLeavePay += info.leavePay;
+          sumEma += info.emaPay;
+          sumWagesOt += info.totalWagesAndOt;
+          sumActual += info.totalActual;
+          sumPayableEvalGc += info.payableEvalPlusGc;
+
+          if (info.gcActual > 0) { gcCount++; gcHours += info.gcActual; }
+          if (info.leaveHours > 0) { leaveCount++; leaveHours += info.leaveHours; }
+          if (s.entryType !== 'greencard' && s.entryType !== 'leave' && s.routeType !== 'Hourly') {
+            evalCount++;
+            sumSaved += info.timeSaved;
+          }
+
+          if (s.entryType !== 'greencard' && s.entryType !== 'leave') {
+            const rKey = (s.routeName || 'Unassigned').trim();
+            if (!routeStats[rKey]) {
+              routeStats[rKey] = { name: rKey, routeType: s.routeType || 'K', count: 0, evalSum: 0, actSum: 0, savedSum: 0, wageSum: 0 };
+            }
+            const rs = routeStats[rKey];
+            rs.count++;
+            rs.routeType = s.routeType || rs.routeType;
+            rs.evalSum += info.routeEval;
+            rs.actSum += info.routeActual;
+            rs.savedSum += info.timeSaved;
+            rs.wageSum += (info.totalWagesAndOt - info.gcPay);
+          }
+
+          if (!byDay[s.date]) byDay[s.date] = { evalH: 0, rtAct: 0, gcAct: 0, leaveH: 0 };
+          byDay[s.date].evalH += info.routeEval;
+          byDay[s.date].rtAct += info.routeActual;
+          byDay[s.date].gcAct += info.gcActual;
+          byDay[s.date].leaveH += info.leaveHours;
+        });
+
+        const totalGross = round2(sumWagesOt + sumLeavePay + sumEma);
+        const effHourly = sumActual > 0 ? round2(sumWagesOt / sumActual) : 0;
+        const avgSaved = evalCount > 0 ? round2(sumSaved / evalCount) : 0;
+
+        document.getElementById('kpiGrossPay').textContent = fmtMoney(totalGross);
+        document.getElementById('kpiGrossBreakdown').textContent =
+          'Route ' + fmtMoney(sumRouteWages) + ' • GC ' + fmtMoney(sumGcPay) + ' • OT ' + fmtMoney(sumOt) +
+          ' • Leave ' + fmtMoney(sumLeavePay) + ' • EMA ' + fmtMoney(sumEma);
+
+        document.getElementById('kpiEffRate').textContent = fmtMoney(effHourly) + '/hr';
+        document.getElementById('kpiEffSub').textContent = 'Worked wages + OT / actual hrs (excl. leave)';
+
+        document.getElementById('kpiEvalActual').textContent = sumPayableEvalGc.toFixed(2) + ' / ' + sumActual.toFixed(2);
+        document.getElementById('kpiEvalSub').textContent =
+          filtered.length + ' entries • ' + gcHours.toFixed(2) + 'h GC' + (leaveHours > 0 ? ' • ' + leaveHours.toFixed(2) + 'h Leave' : '');
+
+        const avgEl = document.getElementById('kpiAvgSaved');
+        avgEl.textContent = (avgSaved > 0 ? '+' : '') + avgSaved.toFixed(2) + ' hrs';
+        avgEl.className = 'kpi-value mono ' + (avgSaved > 0 ? 'text-positive' : avgSaved < 0 ? 'text-negative' : '');
+        document.getElementById('kpiAvgSavedSub').textContent = evalCount > 0
+          ? 'Total saved: ' + (sumSaved >= 0 ? '+' : '') + sumSaved.toFixed(2) + ' hrs (' + evalCount + ' route shifts)'
+          : 'Beat eval (+) vs. over (−)';
+
+        document.getElementById('gcSummaryText').textContent =
+          gcCount + (gcCount === 1 ? ' entry' : ' entries') + ' • ' + gcHours.toFixed(2) + ' hrs • ' + fmtMoney(sumGcPay) + ' est. pay';
+        document.getElementById('leaveSummaryText').textContent =
+          leaveCount + (leaveCount === 1 ? ' entry' : ' entries') + ' • ' + leaveHours.toFixed(2) + ' hrs • ' + fmtMoney(sumLeavePay) + ' est. pay';
+
+        // Per-Route Performance Table
+        const rArr = Object.keys(routeStats).map(function (k) { return routeStats[k]; });
+        let bestAvg = -Infinity;
+        rArr.forEach(function (r) {
+          const avg = r.count > 0 ? r.savedSum / r.count : 0;
+          if (avg > bestAvg) bestAvg = avg;
+        });
+
+        const tbody = document.getElementById('routePerfBody');
+        if (rArr.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No route shifts logged in this timeframe.</td></tr>';
+        } else {
+          tbody.innerHTML = rArr.sort(function (a, b) { return b.count - a.count; }).map(function (r) {
+            const avgEval = r.evalSum / r.count;
+            const avgAct = r.actSum / r.count;
+            const avgS = r.savedSum / r.count;
+            const eff = r.actSum > 0 ? r.wageSum / r.actSum : 0;
+            const badge = formatRouteBadge(r.routeType, avgEval);
+            const isBest = rArr.length > 1 && avgS === bestAvg && avgS > 0;
+            return (
+              '<tr>' +
+              '<td><strong>' + escHtml(r.name) + '</strong> <span class="pill pill-teal">' + escHtml(badge) + '</span>' +
+              (isBest ? ' <span class="pill pill-emerald">Best Avg Saved</span>' : '') + '</td>' +
+              '<td class="mono">' + r.count + '</td>' +
+              '<td class="mono">' + avgEval.toFixed(2) + ' / ' + avgAct.toFixed(2) + '</td>' +
+              '<td class="mono ' + (avgS >= 0 ? 'text-positive' : 'text-negative') + '">' + (avgS > 0 ? '+' : '') + avgS.toFixed(2) + 'h</td>' +
+              '<td class="mono ' + (r.savedSum >= 0 ? 'text-positive' : 'text-negative') + '">' + (r.savedSum > 0 ? '+' : '') + r.savedSum.toFixed(2) + 'h</td>' +
+              '<td class="mono">' + fmtMoney(eff) + '/hr</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        // Chart Data
+        const dates = Object.keys(byDay).sort();
+        lastChartData = {
+          labels: dates.map(formatShortDate),
+          series: [
+            { label: 'Route Eval', color: '#0f766e', data: dates.map(function (d) { return round2(byDay[d].evalH); }) },
+            { label: 'Route Actual', color: '#f59e0b', data: dates.map(function (d) { return round2(byDay[d].rtAct); }) },
+            { label: 'Green Card', color: '#10b981', data: dates.map(function (d) { return round2(byDay[d].gcAct); }) },
+            { label: 'Annual Leave', color: '#0ea5e9', data: dates.map(function (d) { return round2(byDay[d].leaveH); }) },
+          ],
+        };
+        if (activeTab === 'dashboard') renderCanvasChart();
+
+        renderHistory(enrichedById);
+      }
+
+      function renderHistory(enrichedById) {
+        const filterVal = document.getElementById('historyFilterSelect').value;
+        const list = shifts.filter(function (s) {
+          if (filterVal === 'all') return true;
+          return (s.entryType || 'route') === filterVal;
+        }).sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.routeStartTime || b.gcStartTime || '').localeCompare(a.routeStartTime || a.gcStartTime || '');
+        });
+
+        document.getElementById('historyCountSub').textContent = list.length + ' of ' + shifts.length + ' entries shown';
+        const wrap = document.getElementById('historyList');
+        if (list.length === 0) {
+          wrap.innerHTML = '<div class="card text-muted" style="text-align:center;padding:24px;">No shifts match this filter.</div>';
+          return;
+        }
+
+        wrap.innerHTML = list.map(function (s) {
+          const info = enrichedById[s.id];
+          const type = s.entryType || 'route';
+          const title = type === 'leave' ? 'Annual Leave' : type === 'greencard' ? ('Green Card: ' + (s.gcTask || 'Assist')) : (s.routeName || 'Route Shift');
+          const pillCls = type === 'leave' ? 'pill-sky' : type === 'greencard' ? 'pill-emerald' : 'pill-teal';
+
+          let metaHtml = '';
+          if (type === 'leave') {
+            metaHtml = '<span class="pill pill-sky mono">' + info.leaveHours.toFixed(2) + ' hrs Leave</span><span>Straight Base Rate &bull; No OT Count &bull; No EMA</span>';
+          } else {
+            if (info.routeActual > 0) {
+              const tStr = (s.routeStartTime && s.routeEndTime) ? (' (' + s.routeStartTime + '–' + s.routeEndTime + ')') : '';
+              metaHtml += '<span class="pill pill-amber mono">Route: ' + info.routeActual.toFixed(2) + 'h act / ' + info.routeEval.toFixed(2) + 'h eval' + tStr + '</span>';
+            }
+            if (info.gcActual > 0) {
+              const gStr = (s.gcStartTime && s.gcEndTime) ? (' (' + s.gcStartTime + '–' + s.gcEndTime + ')') : '';
+              metaHtml += '<span class="pill pill-emerald mono">GC: ' + info.gcActual.toFixed(2) + 'h' + gStr + '</span>';
+            }
+            const totBrk = safeNum(s.routeBreakMins, 0) + safeNum(s.gcBreakMins, 0);
+            if (totBrk > 0) {
+              metaHtml += '<span class="pill pill-amber mono">Break: ' + totBrk + 'm</span>';
+            }
+            if (info.emaPay > 0) {
+              metaHtml += '<span class="pill pill-teal mono">EMA: ' + fmtMoney(info.emaPay) + '</span>';
+            }
+          }
+
+          return (
+            '<div class="history-card type-' + escHtml(type) + '">' +
+            '<div class="history-top">' +
+            '<div>' +
+            '<div class="flex-row"><strong>' + escHtml(title) + '</strong><span class="pill ' + pillCls + '">' + escHtml(info.badge) + '</span></div>' +
+            '<div class="card-sub">' + escHtml(formatFullDate(s.date)) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+            '<div class="mono" style="font-size:17px;font-weight:900;">' + fmtMoney(info.grossPay) + '</div>' +
+            (type !== 'leave' ? '<div class="card-sub mono">' + fmtMoney(info.effectiveRate) + '/hr eff.</div>' : '<div class="card-sub">Leave Pay</div>') +
+            '</div>' +
+            '</div>' +
+            '<div class="history-meta">' + metaHtml + '</div>' +
+            (s.notes ? '<div class="card-sub" style="font-style:italic;">"' + escHtml(s.notes) + '"</div>' : '') +
+            '<div class="history-actions">' +
+            '<button type="button" class="btn btn-outline btn-sm hist-edit-btn" data-id="' + escHtml(s.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-soft-rose btn-sm hist-del-btn" data-id="' + escHtml(s.id) + '">Delete</button>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // -------------------- TABS & FILTERS --------------------
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+
+        document.querySelectorAll('.desk-tab').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        document.querySelectorAll('.mob-tab').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+
+        if (tab === 'dashboard') {
+          setTimeout(renderCanvasChart, 20);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateTimeframeButtons() {
+        document.querySelectorAll('.tf-btn').forEach(function (b) {
+          const act = b.dataset.tf === activeTimeframe;
+          b.className = 'btn btn-sm tf-btn ' + (act ? 'btn-teal' : 'btn-outline');
+        });
+      }
+
+      // -------------------- SAMPLE DATA & EXPORTS --------------------
+      function loadSampleWeek() {
+        const curSat = getWorkweekStart(toLocalDateStr(new Date()));
+        function addDays(base, n) {
+          const d = parseLocalDate(base);
+          d.setDate(d.getDate() + n);
+          return toLocalDateStr(d);
+        }
+
+        upsertSavedRoute('Route 4', 'K', 8.60, 44.0);
+        upsertSavedRoute('Route 2', 'J', 8.36, 52.0);
+
+        shifts = shifts.concat([
+          {
+            id: genId('shf'), date: addDays(curSat, 0), entryType: 'route',
+            routeName: 'Route 4', routeType: 'K', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '14:45', routeBreakMins: 30,
+            routeActualHours: 6.75, evalHours: 8.60,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: 'Smooth Saturday run',
+          },
+          {
+            id: genId('shf'), date: addDays(curSat, 2), entryType: 'both',
+            routeName: 'Route 2', routeType: 'J', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '15:30', routeBreakMins: 30,
+            routeActualHours: 7.50, evalHours: 8.36,
+            gcEntryMode: 'clock', gcStartTime: '15:30', gcEndTime: '17:00', gcBreakMins: 0, gcHours: 1.50, gcTask: 'Parcel Run Assist',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 52.0, customEma: 0, notes: 'Heavy Monday + GC parcel help',
+          },
+          {
+            id: genId('shf'), date: addDays(curSat, 3), entryType: 'greencard',
+            routeName: 'Green Card (1234)', routeType: 'Hourly', routeEntryMode: 'clock',
+            routeStartTime: '', routeEndTime: '', routeBreakMins: 0, routeActualHours: 0, evalHours: 0,
+            gcEntryMode: 'clock', gcStartTime: '09:00', gcEndTime: '11:30', gcBreakMins: 0, gcHours: 2.50, gcTask: 'Aux Assist',
+            annualLeaveHours: 0, emaType: 'aux_pov', miles: 18.0, customEma: 0, notes: 'Morning aux help',
+          },
+          {
+            id: genId('shf'), date: addDays(curSat, 4), entryType: 'leave',
+            routeName: 'Annual Leave', routeType: 'Hourly', routeEntryMode: 'decimal',
+            routeStartTime: '', routeEndTime: '', routeBreakMins: 0, routeActualHours: 0, evalHours: 0,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 8.60, emaType: 'none', miles: 0, customEma: 0, notes: 'Scheduled Annual Leave day (43K eval)',
+          },
+        ]);
+
+        saveShifts();
+        activeTimeframe = 'week';
+        updateTimeframeButtons();
+        renderAll();
+        switchTab('dashboard');
+        showToast('Sample workweek + Green Card + Annual Leave loaded!', 'success');
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function csvCell(v) {
+        const s = String(v == null ? '' : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function exportCsv() {
+        const payData = computeAllWeeks();
+        const headers = [
+          'Date', 'Workweek Start', 'Entry Type', 'Route Name', 'Badge',
+          'Route Start', 'Route End', 'Route Break Mins', 'Route Actual Hrs', 'Route Eval Hrs',
+          'GC Start', 'GC End', 'GC Break Mins', 'GC Hrs', 'GC Task',
+          'Annual Leave Hrs', 'Annual Leave Pay',
+          'Time Saved', 'EMA Type', 'Miles', 'EMA Pay', 'Est Route Wages', 'Est GC Pay', 'Est OT Pay', 'Est Gross Pay', 'Effective Hourly', 'Notes'
+        ];
+        const lines = [headers.map(csvCell).join(',')];
+        shifts.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (s) {
+          const info = payData.enrichedById[s.id];
+          lines.push([
+            s.date, info.weekStart, s.entryType, s.routeName, info.badge,
+            s.routeStartTime || '', s.routeEndTime || '', safeNum(s.routeBreakMins, 0), info.routeActual.toFixed(2), info.routeEval.toFixed(2),
+            s.gcStartTime || '', s.gcEndTime || '', safeNum(s.gcBreakMins, 0), info.gcActual.toFixed(2), s.gcTask || '',
+            info.leaveHours.toFixed(2), info.leavePay.toFixed(2),
+            info.timeSaved.toFixed(2), s.emaType || 'none', safeNum(s.miles, 0), info.emaPay.toFixed(2),
+            info.routeWages.toFixed(2), info.gcPay.toFixed(2), info.otPay.toFixed(2), info.grossPay.toFixed(2), info.effectiveRate.toFixed(2), s.notes || ''
+          ].map(csvCell).join(','));
+        });
+        triggerDownload(lines.join('\n'), 'rural_route_tracker_' + toLocalDateStr(new Date()) + '.csv', 'text/csv;charset=utf-8;');
+        showToast('CSV exported!', 'success');
+      }
+
+      function exportJson() {
+        const payload = { version: 2, exportedAt: new Date().toISOString(), settings: settings, savedRoutes: savedRoutes, shifts: shifts };
+        triggerDownload(JSON.stringify(payload, null, 2), 'rural_route_backup_' + toLocalDateStr(new Date()) + '.json', 'application/json');
+        showToast('JSON backup exported!', 'success');
+      }
+
+      function populateSettingsForm() {
+        document.getElementById('setRole').value = settings.role || 'RCA / PTF';
+        document.getElementById('setBaseRate').value = safeNum(settings.baseRate, 20.38);
+        document.getElementById('setPayPeriodAnchor').value = settings.payPeriodAnchor || DEFAULT_SETTINGS.payPeriodAnchor;
+        document.getElementById('setEmaMile').value = safeNum(settings.emaMileRate, 1.04);
+        document.getElementById('setEmaDailyMin').value = safeNum(settings.emaDailyMin, 41.60);
+        document.getElementById('setEmaAuxMin').value = safeNum(settings.emaAuxHourlyMin, 11.00);
+        document.getElementById('setDefaultBreak').value = Math.max(0, safeNum(settings.defaultBreakMins, 0));
+      }
+
+      // -------------------- EVENTS --------------------
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.desk-tab, .mob-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
+        });
+
+        // Header buttons
+        document.getElementById('headerPunchPill').addEventListener('click', function () { switchTab('dashboard'); });
+        document.getElementById('btnThemeToggle').addEventListener('click', function () {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+
+        // Install modal
+        document.getElementById('btnInstallApp').addEventListener('click', function () {
+          document.getElementById('installModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseInstall').addEventListener('click', function () {
+          document.getElementById('installModal').classList.add('hidden');
+        });
+        document.getElementById('installModal').addEventListener('click', function (e) {
+          if (e.target.id === 'installModal') document.getElementById('installModal').classList.add('hidden');
+        });
+        document.getElementById('btnNativeInstall').addEventListener('click', async function () {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('installModal').classList.add('hidden');
+        });
+
+        // Confirm modal
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+        document.getElementById('btnConfirmOk').addEventListener('click', function () {
+          const fn = confirmAction;
+          closeConfirm();
+          if (fn) fn();
+        });
+
+        // Punch Clock controls
+        document.querySelectorAll('[data-clock-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () { setClockModeUI(btn.dataset.clockMode); });
+        });
+
+        document.getElementById('punchRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found) document.getElementById('punchRouteNameInput').value = found.name;
+        });
+
+        document.getElementById('btnPunchIn').addEventListener('click', function () {
+          const selId = document.getElementById('punchRouteSelect').value;
+          const rName = document.getElementById('punchRouteNameInput').value.trim();
+          const gcTask = document.getElementById('punchGcTaskInput').value.trim();
+          punchIn(clockModeSelection, selId, rName, gcTask);
+        });
+
+        document.getElementById('btnBreakPunchIn').addEventListener('click', function () {
+          if (!clockState || clockState.onBreak) return;
+          clockState.onBreak = true;
+          clockState.breakStartMs = Date.now();
+          saveClock();
+          renderPunchClock();
+          showToast('Break Punch In recorded — shift timer paused', '');
+        });
+
+        document.getElementById('btnBreakPunchOut').addEventListener('click', function () {
+          if (!clockState || !clockState.onBreak) return;
+          closeActiveBreakIfRunning();
+          saveClock();
+          renderPunchClock();
+          showToast('Break Punch Out recorded — shift timer resumed', 'success');
+        });
+
+        document.getElementById('btnSwitchToGc').addEventListener('click', function () {
+          if (!clockState || clockState.mode === 'greencard') return;
+          closeActiveBreakIfRunning();
+          const endMs = Date.now();
+          const breakMins = getBreakMinutes();
+          const netHrs = Math.max(0.01, round2(getElapsedClockMs() / 3600000));
+          const matched = savedRoutes.find(function (r) {
+            return (clockState.routeId && r.id === clockState.routeId) ||
+              (clockState.routeName && r.name.toLowerCase() === clockState.routeName.toLowerCase());
+          });
+
+          shifts.push({
+            id: genId('shf'),
+            date: toLocalDateStr(new Date(clockState.startMs)),
+            entryType: 'route',
+            routeName: matched ? matched.name : (clockState.routeName || 'Route Shift'),
+            routeType: matched ? matched.routeType : 'K',
+            routeEntryMode: 'clock',
+            routeStartTime: toTimeHHMM(clockState.startMs),
+            routeEndTime: toTimeHHMM(endMs),
+            routeBreakMins: breakMins,
+            routeActualHours: netHrs,
+            evalHours: matched ? safeNum(matched.evalHours, 8.60) : 8.60,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0,
+            emaType: (matched && matched.defaultMiles > 0) ? 'route_pov' : 'none',
+            miles: matched ? safeNum(matched.defaultMiles, 0) : 0,
+            customEma: 0,
+            notes: 'Saved on switch to Green Card',
+          });
+          saveShifts();
+          renderAll();
+          punchIn('greencard', '', '', 'Post-Route Green Card');
+          showToast('Route saved! Green Card timer started.', 'success');
+        });
+
+        document.getElementById('btnPunchOut').addEventListener('click', punchOutToReview);
+
+        // Review bar
+        document.getElementById('reviewRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found && pendingReview) {
+            pendingReview.routeId = found.id;
+            pendingReview.routeName = found.name;
+            pendingReview.routeType = found.routeType;
+            pendingReview.evalHours = found.evalHours;
+            pendingReview.miles = found.defaultMiles;
+            document.getElementById('reviewEvalInput').value = safeNum(found.evalHours, 8.60).toFixed(2);
+            document.getElementById('reviewMilesInput').value = safeNum(found.defaultMiles, 0);
+          }
+        });
+
+        document.querySelectorAll('.review-break-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (!pendingReview) return;
+            pendingReview.breakMins = safeNum(b.dataset.break, 0);
+            renderReviewBar();
+          });
+        });
+
+        document.getElementById('btnDiscardReview').addEventListener('click', function () {
+          pendingReview = null;
+          renderReviewBar();
+          renderPunchClock();
+        });
+
+        document.getElementById('btnSaveReviewNow').addEventListener('click', saveReviewImmediately);
+
+        document.getElementById('btnEditReviewFull').addEventListener('click', function () {
+          if (!pendingReview) return;
+          const r = pendingReview;
+          pendingReview = null;
+          renderReviewBar();
+          renderPunchClock();
+          resetShiftForm();
+          document.getElementById('shiftDate').value = r.date;
+          if (r.mode === 'greencard') {
+            setFormEntryType('greencard');
+            setGcTimeMode('clock');
+            document.getElementById('gcStartTime').value = r.startTime;
+            document.getElementById('gcEndTime').value = r.endTime;
+            document.getElementById('gcBreakMins').value = r.breakMins;
+            document.getElementById('gcTaskInput').value = r.gcTask;
+          } else {
+            setFormEntryType('route');
+            setRouteTimeMode('clock');
+            document.getElementById('shiftRouteName').value = r.routeName;
+            document.getElementById('shiftRouteType').value = r.routeType;
+            document.getElementById('shiftEvalHours').value = safeNum(r.evalHours, 8.60).toFixed(2);
+            document.getElementById('shiftStartTime').value = r.startTime;
+            document.getElementById('shiftEndTime').value = r.endTime;
+            document.getElementById('shiftBreakMins').value = r.breakMins;
+            if (r.miles > 0) {
+              document.getElementById('shiftEmaType').value = 'route_pov';
+              document.getElementById('shiftMiles').value = r.miles;
+            }
+          }
+          updateFormPreviews();
+          switchTab('log');
+        });
+
+        // Timeframe filters
+        document.querySelectorAll('.tf-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            activeTimeframe = b.dataset.tf;
+            updateTimeframeButtons();
+            renderAll();
+          });
+        });
+
+        // Shift Form
+        document.querySelectorAll('.entry-type-btn').forEach(function (b) {
+          b.addEventListener('click', function () { setFormEntryType(b.dataset.entry); });
+        });
+        document.querySelectorAll('.rt-mode-btn').forEach(function (b) {
+          b.addEventListener('click', function () { setRouteTimeMode(b.dataset.mode); });
+        });
+        document.querySelectorAll('.gc-mode-btn').forEach(function (b) {
+          b.addEventListener('click', function () { setGcTimeMode(b.dataset.mode); });
+        });
+
+        document.getElementById('quickRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found) {
+            document.getElementById('shiftRouteName').value = found.name;
+            document.getElementById('shiftRouteType').value = found.routeType || 'K';
+            document.getElementById('shiftEvalHours').value = safeNum(found.evalHours, 8.60).toFixed(2);
+            if (found.defaultMiles > 0) {
+              document.getElementById('shiftEmaType').value = 'route_pov';
+              document.getElementById('shiftMiles').value = found.defaultMiles;
+            }
+            document.getElementById('routeAutoFillPill').classList.remove('hidden');
+            updateFormPreviews();
+          }
+        });
+
+        document.getElementById('leaveRouteSelect').addEventListener('change', function (e) {
+          const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
+          if (found) {
+            document.getElementById('annualLeaveHours').value = safeNum(found.evalHours, 8.00).toFixed(2);
+            updateFormPreviews();
+          }
+        });
+
+        document.querySelectorAll('.leave-quick-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.getElementById('annualLeaveHours').value = b.dataset.hrs;
+            updateFormPreviews();
+          });
+        });
+
+        document.querySelectorAll('.rt-break-quick').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.getElementById('shiftBreakMins').value = b.dataset.mins;
+            updateFormPreviews();
+          });
+        });
+
+        document.querySelectorAll('.gc-break-quick').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.getElementById('gcBreakMins').value = b.dataset.mins;
+            updateFormPreviews();
+          });
+        });
+
+        ['shiftRouteType', 'shiftEvalHours', 'shiftStartTime', 'shiftEndTime', 'shiftBreakMins', 'shiftActualDecimal',
+          'gcStartTime', 'gcEndTime', 'gcBreakMins', 'gcDecimalHours', 'annualLeaveHours', 'shiftEmaType', 'shiftMiles', 'shiftCustomEma'
+        ].forEach(function (id) {
+          const el = document.getElementById(id);
+          el.addEventListener('input', updateFormPreviews);
+          el.addEventListener('change', updateFormPreviews);
+        });
+
+        document.getElementById('btnCancelEdit').addEventListener('click', resetShiftForm);
+
+        document.getElementById('shiftForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('editShiftId').value;
+          const dateVal = document.getElementById('shiftDate').value || toLocalDateStr(new Date());
+
+          let routeName = formEntryType === 'leave' ? 'Annual Leave' : 'Green Card (1234)';
+          let routeType = 'Hourly';
+          let routeActualHours = 0, evalHours = 0, routeStartTime = '', routeEndTime = '', routeBreakMins = 0;
+          let gcHours = 0, gcStartTime = '', gcEndTime = '', gcBreakMins = 0, gcTask = '';
+          let annualLeaveHours = 0;
+
+          if (formEntryType === 'leave') {
+            annualLeaveHours = Math.max(0, round2(safeNum(document.getElementById('annualLeaveHours').value, 0)));
+            if (annualLeaveHours <= 0) { showToast('Enter Annual Leave hours greater than 0.', 'error'); return; }
+          } else if (formEntryType !== 'greencard') {
+            routeName = document.getElementById('shiftRouteName').value.trim();
+            if (!routeName) { showToast('Please enter a route name.', 'error'); return; }
+            routeType = document.getElementById('shiftRouteType').value;
+            if (rtTimeMode === 'clock') {
+              routeStartTime = document.getElementById('shiftStartTime').value;
+              routeEndTime = document.getElementById('shiftEndTime').value;
+              routeBreakMins = Math.max(0, safeNum(document.getElementById('shiftBreakMins').value, 0));
+              routeActualHours = computeClockHours(routeStartTime, routeEndTime, routeBreakMins);
+            } else {
+              routeActualHours = Math.max(0, round2(safeNum(document.getElementById('shiftActualDecimal').value, 0)));
+            }
+            if (routeActualHours <= 0) { showToast('Route actual hours must be greater than 0.', 'error'); return; }
+            evalHours = routeType === 'Hourly' ? routeActualHours : Math.max(0, round2(safeNum(document.getElementById('shiftEvalHours').value, 0)));
+          }
+
+          if (formEntryType === 'greencard' || formEntryType === 'both') {
+            if (gcTimeMode === 'clock') {
+              gcStartTime = document.getElementById('gcStartTime').value;
+              gcEndTime = document.getElementById('gcEndTime').value;
+              gcBreakMins = Math.max(0, safeNum(document.getElementById('gcBreakMins').value, 0));
+              gcHours = computeClockHours(gcStartTime, gcEndTime, gcBreakMins);
+            } else {
+              gcHours = Math.max(0, round2(safeNum(document.getElementById('gcDecimalHours').value, 0)));
+            }
+            if (gcHours <= 0) { showToast('Green Card hours must be greater than 0.', 'error'); return; }
+            gcTask = document.getElementById('gcTaskInput').value.trim() || 'Green Card Assist';
+          }
+
+          const emaType = formEntryType === 'leave' ? 'none' : document.getElementById('shiftEmaType').value;
+          const miles = formEntryType === 'leave' ? 0 : Math.max(0, round2(safeNum(document.getElementById('shiftMiles').value, 0)));
+          const customEma = formEntryType === 'leave' ? 0 : Math.max(0, round2(safeNum(document.getElementById('shiftCustomEma').value, 0)));
+          const notes = document.getElementById('shiftNotes').value.trim();
+
+          const rec = {
+            id: editId || genId('shf'),
+            date: dateVal,
+            entryType: formEntryType,
+            routeName: routeName,
+            routeType: routeType,
+            routeEntryMode: rtTimeMode,
+            routeStartTime: routeStartTime,
+            routeEndTime: routeEndTime,
+            routeBreakMins: routeBreakMins,
+            routeActualHours: routeActualHours,
+            evalHours: evalHours,
+            gcEntryMode: gcTimeMode,
+            gcStartTime: gcStartTime,
+            gcEndTime: gcEndTime,
+            gcBreakMins: gcBreakMins,
+            gcHours: gcHours,
+            gcTask: gcTask,
+            annualLeaveHours: annualLeaveHours,
+            emaType: emaType,
+            miles: miles,
+            customEma: customEma,
+            notes: notes,
+          };
+
+          if (editId) {
+            const idx = shifts.findIndex(function (x) { return x.id === editId; });
+            if (idx !== -1) shifts[idx] = rec;
+            else shifts.push(rec);
+          } else {
+            shifts.push(rec);
+          }
+
+          saveShifts();
+          if (formEntryType !== 'greencard' && formEntryType !== 'leave' && document.getElementById('rememberRouteCheckbox').checked) {
+            upsertSavedRoute(routeName, routeType, evalHours, miles);
+          }
+          resetShiftForm();
+          renderAll();
+          switchTab('dashboard');
+          showToast(editId ? 'Shift updated!' : 'Shift saved!', 'success');
+        });
+
+        // History filter & actions
+        document.getElementById('historyFilterSelect').addEventListener('change', function () {
+          renderHistory(computeAllWeeks().enrichedById);
+        });
+
+        document.getElementById('historyList').addEventListener('click', function (e) {
+          const editBtn = e.target.closest('.hist-edit-btn');
+          if (editBtn) { loadShiftIntoForm(editBtn.dataset.id); return; }
+          const delBtn = e.target.closest('.hist-del-btn');
+          if (delBtn) {
+            const id = delBtn.dataset.id;
+            openConfirm('Delete Shift Entry?', 'This shift will be permanently removed from your device.', function () {
+              shifts = shifts.filter(function (s) { return s.id !== id; });
+              saveShifts();
+              renderAll();
+              showToast('Shift deleted.', '');
+            });
+          }
+        });
+
+        // Settings Form
+        document.getElementById('settingsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          settings.role = document.getElementById('setRole').value.trim() || 'RCA / PTF';
+          settings.baseRate = Math.max(0, safeNum(document.getElementById('setBaseRate').value, 20.38));
+          settings.payPeriodAnchor = document.getElementById('setPayPeriodAnchor').value || DEFAULT_SETTINGS.payPeriodAnchor;
+          settings.emaMileRate = Math.max(0, safeNum(document.getElementById('setEmaMile').value, 1.04));
+          settings.emaDailyMin = Math.max(0, safeNum(document.getElementById('setEmaDailyMin').value, 41.60));
+          settings.emaAuxHourlyMin = Math.max(0, safeNum(document.getElementById('setEmaAuxMin').value, 11.00));
+          settings.defaultBreakMins = Math.max(0, safeNum(document.getElementById('setDefaultBreak').value, 0));
+          saveSettings();
+          updateFormPreviews();
+          renderAll();
+          showToast('Pay settings saved!', 'success');
+        });
+
+        // Saved Routes Manager
+        document.getElementById('savedRouteForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const editId = document.getElementById('editSavedRouteId').value;
+          const name = document.getElementById('srName').value.trim();
+          const evalH = round2(safeNum(document.getElementById('srEval').value, 0));
+          const rType = document.getElementById('srType').value;
+          const miles = round2(safeNum(document.getElementById('srMiles').value, 0));
+          if (!name) return;
+
+          if (editId) {
+            const idx = savedRoutes.findIndex(function (r) { return r.id === editId; });
+            if (idx !== -1) savedRoutes[idx] = { id: editId, name: name, routeType: rType, evalHours: evalH, defaultMiles: miles };
+            saveRoutes();
+            populateRouteDropdowns();
+            renderSavedRoutesList();
+          } else {
+            upsertSavedRoute(name, rType, evalH, miles);
+          }
+
+          document.getElementById('editSavedRouteId').value = '';
+          document.getElementById('srName').value = '';
+          document.getElementById('srEval').value = '';
+          document.getElementById('srMiles').value = '0';
+          document.getElementById('btnCancelRouteEdit').classList.add('hidden');
+          showToast('Saved route updated!', 'success');
+        });
+
+        document.getElementById('btnCancelRouteEdit').addEventListener('click', function () {
+          document.getElementById('editSavedRouteId').value = '';
+          document.getElementById('srName').value = '';
+          document.getElementById('srEval').value = '';
+          document.getElementById('srMiles').value = '0';
+          document.getElementById('btnCancelRouteEdit').classList.add('hidden');
+        });
+
+        document.getElementById('savedRoutesList').addEventListener('click', function (e) {
+          const editBtn = e.target.closest('.sr-edit-btn');
+          if (editBtn) {
+            const r = savedRoutes.find(function (x) { return x.id === editBtn.dataset.id; });
+            if (!r) return;
+            document.getElementById('editSavedRouteId').value = r.id;
+            document.getElementById('srName').value = r.name;
+            document.getElementById('srEval').value = r.evalHours;
+            document.getElementById('srType').value = r.routeType;
+            document.getElementById('srMiles').value = r.defaultMiles || 0;
+            document.getElementById('btnCancelRouteEdit').classList.remove('hidden');
+            return;
+          }
+          const delBtn = e.target.closest('.sr-del-btn');
+          if (delBtn) {
+            const id = delBtn.dataset.id;
+            openConfirm('Delete Saved Route?', 'Existing shift history will remain intact.', function () {
+              savedRoutes = savedRoutes.filter(function (r) { return r.id !== id; });
+              saveRoutes();
+              populateRouteDropdowns();
+              renderSavedRoutesList();
+              showToast('Saved route deleted.', '');
+            });
+          }
+        });
+
+        // Data Tools
+        document.getElementById('btnLoadSample').addEventListener('click', loadSampleWeek);
+        document.getElementById('btnLoadSampleBanner').addEventListener('click', loadSampleWeek);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('btnExportJson').addEventListener('click', exportJson);
+
+        document.getElementById('btnImportJson').addEventListener('click', function () {
+          document.getElementById('jsonImportInput').click();
+        });
+
+        document.getElementById('jsonImportInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const data = JSON.parse(reader.result);
+              if (data.settings) settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+              if (Array.isArray(data.savedRoutes)) savedRoutes = data.savedRoutes;
+              if (Array.isArray(data.shifts)) shifts = data.shifts;
+              saveSettings();
+              saveRoutes();
+              saveShifts();
+              populateSettingsForm();
+              populateRouteDropdowns();
+              renderSavedRoutesList();
+              renderAll();
+              showToast('Backup imported successfully!', 'success');
+            } catch (err) {
+              showToast('Invalid JSON backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnClearAll').addEventListener('click', function () {
+          openConfirm('Clear All Data?', 'This will erase all logged shifts, saved routes, and active punch timer on this device.', function () {
+            shifts = [];
+            savedRoutes = [];
+            clockState = null;
+            pendingReview = null;
+            saveShifts();
+            saveRoutes();
+            saveClock();
+            populateRouteDropdowns();
+            renderSavedRoutesList();
+            renderReviewBar();
+            renderPunchClock();
+            renderAll();
+            showToast('All local data cleared.', '');
+          });
+        });
+
+        // Resize canvas cleanly
+        window.addEventListener('resize', function () {
+          if (activeTab === 'dashboard') renderCanvasChart();
+        });
+      }
+
+      // -------------------- INIT --------------------
+      function init() {
+        loadAllData();
+        initPwa();
+        initTheme();
+        populateSettingsForm();
+        populateRouteDropdowns();
+        renderSavedRoutesList();
+        resetShiftForm();
+        updateTimeframeButtons();
+        bindEvents();
+        renderPunchClock();
+        ensureClockTicker();
+        renderAll();
+        switchTab('dashboard');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
