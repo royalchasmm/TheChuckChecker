@@ -27,31 +27,35 @@
       --text-muted: #64748b;
 
       --teal: #0f766e;
+      --teal-dark: #115e59;
       --teal-bright: #14b8a6;
-      --teal-soft: rgba(15, 118, 110, 0.12);
+      --teal-soft: rgba(15, 118, 110, 0.11);
       --teal-border: rgba(15, 118, 110, 0.32);
 
-      --amber: #f59e0b;
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
       --amber-dark: #b45309;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --amber-border: rgba(245, 158, 11, 0.35);
+      --amber-soft: rgba(217, 119, 6, 0.13);
+      --amber-border: rgba(217, 119, 6, 0.35);
 
-      --emerald: #10b981;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
       --emerald-dark: #047857;
-      --emerald-soft: rgba(16, 185, 129, 0.13);
-      --emerald-border: rgba(16, 185, 129, 0.35);
+      --emerald-soft: rgba(5, 150, 105, 0.13);
+      --emerald-border: rgba(5, 150, 105, 0.35);
 
-      --sky: #0ea5e9;
+      --sky: #0284c7;
+      --sky-bright: #0ea5e9;
       --sky-dark: #0369a1;
-      --sky-soft: rgba(14, 165, 233, 0.13);
-      --sky-border: rgba(14, 165, 233, 0.35);
+      --sky-soft: rgba(2, 132, 199, 0.13);
+      --sky-border: rgba(2, 132, 199, 0.35);
 
-      --rose: #e11d48;
-      --rose-soft: rgba(225, 29, 72, 0.12);
-      --rose-border: rgba(225, 29, 72, 0.32);
+      --crimson: #dc2626;
+      --crimson-soft: rgba(220, 38, 38, 0.11);
+      --crimson-border: rgba(220, 38, 38, 0.35);
 
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.1);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.12);
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -78,16 +82,16 @@
       --amber-dark: #fbbf24;
       --emerald-dark: #34d399;
       --sky-dark: #38bdf8;
-      --rose: #fb7185;
+      --crimson: #f87171;
+      --crimson-soft: rgba(220, 38, 38, 0.18);
+      --crimson-border: rgba(248, 113, 113, 0.45);
 
       --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     /* ==================== BASE & RESET ==================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
@@ -109,24 +113,12 @@
     }
 
     @media (min-width: 720px) {
-      body {
-        padding-bottom: 24px;
-      }
+      body { padding-bottom: 24px; }
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    h1, h2, h3, h4, p {
-      margin: 0;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
+    .hidden { display: none !important; }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 
     button {
       cursor: pointer;
@@ -135,22 +127,10 @@
       padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; filter: none !important; }
 
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-      transform: none !important;
-      filter: none !important;
-    }
-
-    .mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
     /* ==================== HEADER ==================== */
     .app-header {
@@ -164,7 +144,7 @@
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 12px 16px;
       display: flex;
@@ -173,12 +153,7 @@
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .brand-icon {
       width: 38px;
@@ -203,18 +178,13 @@
 
     .brand-sub {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.82);
+      color: rgba(255, 255, 255, 0.84);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .hdr-btn {
       display: inline-flex;
@@ -229,14 +199,8 @@
       font-weight: 700;
       transition: background 0.15s ease;
     }
-
-    .hdr-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
-    .hdr-btn-icon {
-      padding: 7px 9px;
-    }
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .hdr-btn-icon { padding: 7px 9px; }
 
     .hdr-pill-live {
       display: inline-flex;
@@ -250,16 +214,8 @@
       font-size: 12px;
       font-weight: 800;
     }
-
-    .hdr-pill-live.gc-mode {
-      background: rgba(16, 185, 129, 0.32);
-      border-color: rgba(110, 231, 183, 0.7);
-    }
-
-    .hdr-pill-live.break-mode {
-      background: rgba(245, 158, 11, 0.34);
-      border-color: rgba(251, 191, 36, 0.8);
-    }
+    .hdr-pill-live.gc-mode { background: rgba(5, 150, 105, 0.36); border-color: rgba(110, 231, 183, 0.72); }
+    .hdr-pill-live.break-mode { background: rgba(217, 119, 6, 0.38); border-color: rgba(251, 191, 36, 0.85); }
 
     .pulse-dot {
       width: 8px;
@@ -268,7 +224,6 @@
       background: #34d399;
       animation: pulseAnim 1.4s infinite;
     }
-
     @keyframes pulseAnim {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.4; transform: scale(0.8); }
@@ -286,17 +241,12 @@
     /* Desktop Top Tabs */
     .desktop-nav {
       display: none;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 16px 10px;
       gap: 8px;
     }
-
-    @media (min-width: 720px) {
-      .desktop-nav {
-        display: flex;
-      }
-    }
+    @media (min-width: 720px) { .desktop-nav { display: flex; } }
 
     .desk-tab {
       display: inline-flex;
@@ -306,20 +256,11 @@
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.82);
+      color: rgba(255, 255, 255, 0.84);
       transition: background 0.15s ease, color 0.15s ease;
     }
-
-    .desk-tab:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .desk-tab.active {
-      background: #ffffff;
-      color: #0f766e;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    }
+    .desk-tab:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .desk-tab.active { background: #ffffff; color: #0f766e; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
 
     .tab-badge {
       padding: 1px 6px;
@@ -330,20 +271,13 @@
       color: inherit;
     }
 
-    .hide-xs {
-      display: none;
-    }
-
-    @media (min-width: 480px) {
-      .hide-xs {
-        display: inline;
-      }
-    }
+    .hide-xs { display: none; }
+    @media (min-width: 480px) { .hide-xs { display: inline; } }
 
     /* ==================== MAIN LAYOUT ==================== */
     .main-wrap {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 16px;
       flex: 1;
@@ -352,11 +286,7 @@
       gap: 16px;
     }
 
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
 
     .card {
       background: var(--bg-card);
@@ -375,58 +305,25 @@
       margin-bottom: 12px;
     }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     /* ==================== GRID HELPERS ==================== */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
     @media (min-width: 640px) {
       .grid-2 { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
     }
-
     @media (min-width: 900px) {
       .grid-4 { grid-template-columns: repeat(4, 1fr); }
     }
 
     /* ==================== FORMS & INPUTS ==================== */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
 
     .input, .select, .textarea {
       width: 100%;
@@ -439,16 +336,11 @@
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
     .input:focus, .select:focus, .textarea:focus {
       border-color: var(--teal-bright);
       box-shadow: 0 0 0 3px var(--teal-soft);
     }
-
-    .textarea {
-      min-height: 70px;
-      resize: vertical;
-    }
+    .textarea { min-height: 74px; resize: vertical; }
 
     .checkbox-row {
       display: flex;
@@ -459,12 +351,7 @@
       color: var(--text-secondary);
       cursor: pointer;
     }
-
-    .checkbox-row input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--teal);
-    }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--teal); }
 
     /* ==================== BUTTONS ==================== */
     .btn {
@@ -479,51 +366,29 @@
       min-height: 40px;
       transition: filter 0.15s ease, background 0.15s ease, transform 0.1s ease;
     }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-      border-radius: 9px;
-      min-height: 36px;
-    }
-
-    .btn-lg {
-      padding: 13px 18px;
-      font-size: 14px;
-      min-height: 46px;
-    }
-
-    .btn-full {
-      width: 100%;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; min-height: 36px; }
+    .btn-lg { padding: 13px 18px; font-size: 14px; min-height: 46px; }
+    .btn-full { width: 100%; }
 
     .btn-teal { background: #0f766e; color: #ffffff; }
     .btn-teal:hover { filter: brightness(1.08); }
-
     .btn-emerald { background: #059669; color: #ffffff; }
     .btn-emerald:hover { filter: brightness(1.08); }
-
     .btn-amber { background: #d97706; color: #ffffff; }
     .btn-amber:hover { filter: brightness(1.08); }
-
     .btn-sky { background: #0284c7; color: #ffffff; }
     .btn-sky:hover { filter: brightness(1.08); }
+    .btn-crimson { background: #dc2626; color: #ffffff; }
+    .btn-crimson:hover { filter: brightness(1.08); }
 
-    .btn-rose { background: #e11d48; color: #ffffff; }
-    .btn-rose:hover { filter: brightness(1.08); }
-
-    .btn-outline {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-    }
+    .btn-outline { background: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-primary); }
     .btn-outline:hover { border-color: var(--teal-bright); }
 
     .btn-soft-teal { background: var(--teal-soft); border: 1px solid var(--teal-border); color: var(--teal); }
     .btn-soft-emerald { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-dark); }
     .btn-soft-amber { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber-dark); }
     .btn-soft-sky { background: var(--sky-soft); border: 1px solid var(--sky-border); color: var(--sky-dark); }
-    .btn-soft-rose { background: var(--rose-soft); border: 1px solid var(--rose-border); color: var(--rose); }
+    .btn-soft-crimson { background: var(--crimson-soft); border: 1px solid var(--crimson-border); color: var(--crimson); }
 
     /* ==================== SEGMENTED CONTROLS & PILLS ==================== */
     .seg-group {
@@ -535,16 +400,8 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
     }
-
-    .seg-group.cols-4 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    @media (min-width: 560px) {
-      .seg-group.cols-4 {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
+    .seg-group.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 560px) { .seg-group.cols-4 { grid-template-columns: repeat(4, 1fr); } }
 
     .seg-btn {
       padding: 9px 10px;
@@ -555,7 +412,6 @@
       text-align: center;
       transition: background 0.15s ease, color 0.15s ease;
     }
-
     .seg-btn.active-teal { background: #0f766e; color: #ffffff; }
     .seg-btn.active-emerald { background: #059669; color: #ffffff; }
     .seg-btn.active-sky { background: #0284c7; color: #ffffff; }
@@ -570,12 +426,11 @@
       font-weight: 800;
       letter-spacing: 0.01em;
     }
-
     .pill-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
     .pill-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
     .pill-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
     .pill-sky { background: var(--sky-soft); color: var(--sky-dark); border: 1px solid var(--sky-border); }
-    .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .pill-crimson { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
 
     /* ==================== PUNCH CLOCK CARD ==================== */
     .clock-card {
@@ -583,10 +438,7 @@
       border-color: var(--teal-border);
       background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-subtle) 100%);
     }
-
-    .clock-card.gc-theme {
-      border-color: var(--emerald-border);
-    }
+    .clock-card.gc-theme { border-color: var(--emerald-border); }
 
     .clock-readout {
       font-size: 36px;
@@ -595,18 +447,9 @@
       line-height: 1.1;
       color: var(--text-primary);
     }
+    @media (min-width: 640px) { .clock-readout { font-size: 42px; } }
 
-    @media (min-width: 640px) {
-      .clock-readout { font-size: 42px; }
-    }
-
-    .clock-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .clock-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 
     .break-clock-panel {
       margin-top: 14px;
@@ -618,25 +461,13 @@
       flex-direction: column;
       gap: 10px;
     }
+    .break-clock-panel.on-break { border-color: var(--amber-border); background: var(--amber-soft); }
 
-    .break-clock-panel.on-break {
-      border-color: var(--amber-border);
-      background: var(--amber-soft);
-    }
-
-    .break-btn-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .btn-pulse {
-      animation: breakPulse 1.5s infinite;
-    }
-
+    .break-btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn-pulse { animation: breakPulse 1.5s infinite; }
     @keyframes breakPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
     }
 
     .break-log-list {
@@ -648,20 +479,8 @@
       padding-top: 6px;
       border-top: 1px dashed var(--border);
     }
-
-    .break-log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .quick-break-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 4px;
-    }
+    .break-log-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .quick-break-row { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
 
     .review-bar {
       margin-top: 14px;
@@ -673,11 +492,7 @@
       flex-direction: column;
       gap: 12px;
     }
-
-    .review-bar.gc-review {
-      border-color: var(--emerald-border);
-      background: var(--emerald-soft);
-    }
+    .review-bar.gc-review { border-color: var(--emerald-border); background: var(--emerald-soft); }
 
     .short-hint {
       font-size: 11px;
@@ -699,18 +514,8 @@
       overflow: hidden;
       display: flex;
     }
-
-    .progress-route {
-      height: 100%;
-      background: var(--amber);
-      transition: width 0.3s ease;
-    }
-
-    .progress-gc {
-      height: 100%;
-      background: var(--emerald);
-      transition: width 0.3s ease;
-    }
+    .progress-route { height: 100%; background: var(--amber-bright); transition: width 0.3s ease; }
+    .progress-gc { height: 100%; background: var(--emerald-bright); transition: width 0.3s ease; }
 
     /* ==================== KPI CARDS ==================== */
     .kpi-card {
@@ -723,29 +528,11 @@
       flex-direction: column;
       gap: 4px;
     }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-value { font-size: 24px; font-weight: 900; color: var(--text-primary); line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
 
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--text-primary);
-      line-height: 1.15;
-    }
-
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    /* ==================== SECTION CARDS (LOG FORM) ==================== */
+    /* ==================== SECTION BOXES ==================== */
     .section-box {
       padding: 14px;
       border-radius: var(--radius-md);
@@ -755,58 +542,22 @@
       flex-direction: column;
       gap: 12px;
     }
-
     .section-box.teal-box { border-color: var(--teal-border); background: var(--teal-soft); }
     .section-box.emerald-box { border-color: var(--emerald-border); background: var(--emerald-soft); }
     .section-box.sky-box { border-color: var(--sky-border); background: var(--sky-soft); }
+    .section-box.crimson-box { border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .section-box.amber-box { border-color: var(--amber-border); background: var(--amber-soft); }
 
     /* ==================== CHART ==================== */
-    .chart-wrap {
-      width: 100%;
-      height: 250px;
-      position: relative;
-    }
-
-    .chart-wrap canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-    }
+    .chart-wrap { width: 100%; height: 250px; position: relative; }
+    .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; }
 
     /* ==================== TABLES ==================== */
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
       padding: 9px 10px;
@@ -818,17 +569,8 @@
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-
-    td {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
+    td { padding: 10px; border-bottom: 1px solid var(--border); color: var(--text-primary); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
 
     .summary-strip {
       margin-top: 12px;
@@ -842,9 +584,56 @@
       font-size: 12px;
       font-weight: 700;
     }
-
     .summary-strip.emerald { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-dark); }
     .summary-strip.sky { background: var(--sky-soft); border: 1px solid var(--sky-border); color: var(--sky-dark); }
+    .summary-strip.teal { background: var(--teal-soft); border: 1px solid var(--teal-border); color: var(--teal); }
+
+    /* ==================== AUDIT TAB SPECIFIC ==================== */
+    .alert-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+    }
+    .alert-banner.crimson { background: var(--crimson-soft); border: 1.5px solid var(--crimson-border); color: var(--crimson); }
+    .alert-banner.emerald { background: var(--emerald-soft); border: 1.5px solid var(--emerald-border); color: var(--emerald-dark); }
+    .alert-banner.sky { background: var(--sky-soft); border: 1.5px solid var(--sky-border); color: var(--sky-dark); }
+    .alert-banner.amber { background: var(--amber-soft); border: 1.5px solid var(--amber-border); color: var(--amber-dark); }
+
+    .discrepancy-total-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+    .discrepancy-total-banner.shortage {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+    .discrepancy-total-banner.match {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+    }
+
+    .audit-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+    .audit-kv:last-child { border-bottom: none; }
+
+    .print-only-header, .print-only-signature { display: none; }
 
     /* ==================== HISTORY CARDS ==================== */
     .history-card {
@@ -858,36 +647,16 @@
       gap: 10px;
       box-shadow: var(--shadow-sm);
     }
-
     .history-card.type-route { border-left-color: var(--teal); }
     .history-card.type-greencard { border-left-color: var(--emerald); }
     .history-card.type-both { border-left-color: var(--amber); }
     .history-card.type-leave { border-left-color: var(--sky); }
 
-    .history-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .history-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .history-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .history-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
 
-    .history-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .history-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* ==================== MOBILE BOTTOM NAV ==================== */
+    /* ==================== MOBILE BOTTOM NAV (5 ICONS) ==================== */
     .mobile-nav {
       position: fixed;
       bottom: 0;
@@ -899,14 +668,11 @@
       padding-bottom: env(safe-area-inset-bottom, 0px);
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
     }
-
-    @media (min-width: 720px) {
-      .mobile-nav { display: none; }
-    }
+    @media (min-width: 720px) { .mobile-nav { display: none; } }
 
     .mobile-nav-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       height: 62px;
     }
 
@@ -916,25 +682,24 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--text-muted);
       position: relative;
     }
-
     .mob-tab.active { color: var(--teal); }
 
     .mob-badge {
       position: absolute;
       top: 5px;
-      right: calc(50% - 20px);
-      min-width: 16px;
-      height: 16px;
+      right: calc(50% - 19px);
+      min-width: 15px;
+      height: 15px;
       padding: 0 4px;
       border-radius: 999px;
       background: var(--teal);
       color: #ffffff;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -952,7 +717,6 @@
       justify-content: center;
       padding: 16px;
     }
-
     .modal-box {
       width: 100%;
       max-width: 440px;
@@ -983,40 +747,60 @@
       max-width: 92vw;
       text-align: center;
     }
-
-    @media (min-width: 720px) {
-      .toast { bottom: 24px; }
-    }
-
+    @media (min-width: 720px) { .toast { bottom: 24px; } }
     .toast.success { background: #065f46; }
-    .toast.error { background: #9f1239; }
+    .toast.error { background: #991b1b; }
 
     /* ==================== FOOTER & HELPERS ==================== */
-    .app-footer {
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-muted);
-      padding: 8px 16px 14px;
-    }
-
-    .flex-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .flex-between {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .app-footer { text-align: center; font-size: 11px; color: var(--text-muted); padding: 8px 16px 14px; }
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .text-positive { color: var(--emerald-dark); }
-    .text-negative { color: var(--rose); }
+    .text-negative { color: var(--crimson); }
     .text-muted { color: var(--text-muted); }
+
+    /* ==================== PRINT / PDF DISPUTE REPORT ==================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        font-size: 11pt;
+      }
+      .app-header, .mobile-nav, .no-print, .toast, .modal-backdrop, .app-footer {
+        display: none !important;
+      }
+      .tab-panel { display: none !important; }
+      #tab-audit { display: flex !important; gap: 12px !important; }
+      .main-wrap { max-width: 100% !important; padding: 0 !important; }
+      .card, .section-box {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .pill { border: 1px solid #64748b !important; color: #000000 !important; background: #f8fafc !important; }
+      .alert-banner { border: 1px solid #000000 !important; background: #f8fafc !important; color: #000000 !important; }
+      .discrepancy-total-banner.shortage { background: #fee2e2 !important; color: #991b1b !important; border: 2px solid #dc2626 !important; }
+      .discrepancy-total-banner.match { background: #dcfce7 !important; color: #065f46 !important; border: 2px solid #059669 !important; }
+      .print-only-header {
+        display: block !important;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 10px;
+        margin-bottom: 8px;
+      }
+      .print-only-signature {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid #94a3b8;
+      }
+      table { font-size: 9.5pt; }
+      th, td { padding: 5px 6px; border-bottom: 1px solid #cbd5e1; color: #000000 !important; }
+    }
   </style>
 </head>
 <body>
@@ -1033,7 +817,7 @@
         </div>
         <div style="min-width:0;">
           <div class="brand-title">Rural Route Pay &amp; Eval</div>
-          <div class="brand-sub">40-Hr Rule &bull; K/J/H Evals &bull; PS 1234 &bull; Leave</div>
+          <div class="brand-sub">40-Hr Rule &bull; K/J/H Evals &bull; PS 1234 &bull; Paystub Audit</div>
         </div>
       </div>
 
@@ -1058,14 +842,15 @@
       </div>
     </div>
 
-    <!-- Desktop Tabs -->
+    <!-- Desktop 5-Tab Navigation -->
     <nav class="desktop-nav" aria-label="Primary Navigation">
-      <button type="button" class="desk-tab active" data-tab="dashboard">Home &amp; Dashboard</button>
+      <button type="button" class="desk-tab active" data-tab="dashboard">Dashboard</button>
       <button type="button" class="desk-tab" data-tab="log">Log Shift</button>
       <button type="button" class="desk-tab" data-tab="history">
         History <span id="badgeShiftCount" class="tab-badge">0</span>
       </button>
-      <button type="button" class="desk-tab" data-tab="settings">Settings &amp; Routes</button>
+      <button type="button" class="desk-tab" data-tab="audit">Audit &amp; Dispute</button>
+      <button type="button" class="desk-tab" data-tab="settings">Settings</button>
     </nav>
   </header>
 
@@ -1085,13 +870,12 @@
           <span id="clockStatusPill" class="pill pill-teal">Ready to Punch In</span>
         </div>
 
-        <!-- Mode Toggle -->
         <div id="clockModeToggleWrap" class="seg-group" style="margin-bottom:12px;">
           <button type="button" class="seg-btn active-teal" data-clock-mode="route">Route Shift</button>
           <button type="button" class="seg-btn" data-clock-mode="greencard">Green Card (1234)</button>
         </div>
 
-        <!-- Idle Setup -->
+        <!-- Idle Controls -->
         <div id="clockIdleControls" class="stack" style="gap:10px;">
           <div id="clockRouteInputs" class="grid-2">
             <div class="field">
@@ -1128,11 +912,11 @@
           <div class="clock-actions">
             <button id="btnSwitchToGc" type="button" class="btn btn-soft-emerald btn-sm">Finish Route &amp; Switch to Green Card</button>
             <button id="btnCancelActivePunch" type="button" class="btn btn-outline btn-sm">Cancel Punch</button>
-            <button id="btnPunchOut" type="button" class="btn btn-rose btn-sm" style="margin-left:auto;">Punch Out</button>
+            <button id="btnPunchOut" type="button" class="btn btn-crimson btn-sm" style="margin-left:auto;">Punch Out</button>
           </div>
         </div>
 
-        <!-- Dedicated Unpaid Break Clock Panel (Always Visible) -->
+        <!-- Dedicated Unpaid Break Clock Panel -->
         <div id="breakClockPanel" class="break-clock-panel">
           <div class="flex-between">
             <div class="flex-row">
@@ -1145,12 +929,8 @@
           <p id="breakHelperText" class="card-sub">Punch into a shift to track breaks</p>
 
           <div class="break-btn-row">
-            <button id="btnBreakPunchIn" type="button" class="btn btn-amber btn-sm" disabled>
-              Break Punch In
-            </button>
-            <button id="btnBreakPunchOut" type="button" class="btn btn-emerald btn-sm" disabled>
-              Break Punch Out
-            </button>
+            <button id="btnBreakPunchIn" type="button" class="btn btn-amber btn-sm" disabled>Break Punch In</button>
+            <button id="btnBreakPunchOut" type="button" class="btn btn-emerald btn-sm" disabled>Break Punch Out</button>
           </div>
 
           <div id="breakLogList" class="break-log-list hidden"></div>
@@ -1212,7 +992,6 @@
             </div>
           </div>
 
-          <!-- Shared Time & Break Controls -->
           <div class="flex-between">
             <div class="flex-row">
               <span class="field-label">Unpaid Break:</span>
@@ -1222,7 +1001,7 @@
               <span id="reviewNetHoursPill" class="pill pill-amber mono">Net: 0.01 hrs</span>
             </div>
             <div class="flex-row">
-              <button id="btnDiscardReview" type="button" class="btn btn-soft-rose btn-sm">Discard</button>
+              <button id="btnDiscardReview" type="button" class="btn btn-soft-crimson btn-sm">Discard</button>
               <button id="btnEditReviewFull" type="button" class="btn btn-outline btn-sm">Edit in Full Form</button>
               <button id="btnSaveReviewNow" type="button" class="btn btn-teal btn-sm">Save Shift Now</button>
             </div>
@@ -1235,9 +1014,9 @@
         <div class="flex-between">
           <div>
             <div class="card-title">Welcome to Rural Route Pay &amp; Eval Tracker</div>
-            <p class="card-sub">Punch in above, log a shift, or load a sample week to see charts and 40-hour pay calculations in action.</p>
+            <p class="card-sub">Punch in above, log a shift, or load a sample 2-week pay period to test the 40-hr OT engine &amp; Paystub Audit tool.</p>
           </div>
-          <button id="btnLoadSampleBanner" type="button" class="btn btn-soft-teal btn-sm">Load Sample Week</button>
+          <button id="btnLoadSampleBanner" type="button" class="btn btn-soft-teal btn-sm">Load Sample Pay Period</button>
         </div>
       </div>
 
@@ -1273,7 +1052,7 @@
           <button type="button" class="btn btn-sm btn-outline tf-btn" data-tf="30days">Last 30 Days</button>
           <button type="button" class="btn btn-sm btn-outline tf-btn" data-tf="all">All Time</button>
         </div>
-        <div id="activeRateMeta" class="card-sub mono">RCA / PTF &bull; $20.38/hr</div>
+        <div id="activeRateMeta" class="card-sub mono">RCA / PTF &bull; $22.40/hr</div>
       </div>
 
       <!-- 4 KPI Cards -->
@@ -1313,9 +1092,9 @@
         </div>
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-swatch" style="background:#0f766e;"></span>Route Eval</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Route Actual</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Green Card</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#0ea5e9;"></span>Annual Leave</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#d97706;"></span>Route Actual</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#059669;"></span>Green Card</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Annual Leave</span>
         </div>
       </div>
 
@@ -1346,13 +1125,11 @@
           </table>
         </div>
 
-        <!-- Dedicated Green Card Summary -->
         <div class="summary-strip emerald">
           <span>PS 1234 Green Card Summary</span>
           <span class="mono" id="gcSummaryText">0 entries &bull; 0.00 hrs &bull; $0.00 est. pay</span>
         </div>
 
-        <!-- Dedicated Annual Leave Summary -->
         <div class="summary-strip sky">
           <span>Annual Leave Summary</span>
           <span class="mono" id="leaveSummaryText">0 entries &bull; 0.00 hrs &bull; $0.00 est. pay</span>
@@ -1374,7 +1151,6 @@
         <form id="shiftForm" class="stack" style="gap:14px;">
           <input type="hidden" id="editShiftId" value="" />
 
-          <!-- 4 Entry Types -->
           <div class="field">
             <label class="field-label">Entry Type</label>
             <div class="seg-group cols-4">
@@ -1385,7 +1161,6 @@
             </div>
           </div>
 
-          <!-- Shift Date -->
           <div class="field">
             <label class="field-label" for="shiftDate">Shift Date</label>
             <input id="shiftDate" type="date" class="input" required />
@@ -1424,7 +1199,6 @@
               </div>
             </div>
 
-            <!-- Route Time Mode Toggle -->
             <div class="flex-between">
               <span class="field-label">Actual Time Entry</span>
               <div class="flex-row">
@@ -1520,7 +1294,7 @@
                 <span class="pill pill-sky">ANNUAL LEAVE</span>
                 <strong style="font-size:13px;">Annual Leave Details</strong>
               </div>
-              <span id="leavePayPreview" class="mono" style="font-size:13px;font-weight:800;color:var(--sky-dark);">Est. Leave Pay: $163.04</span>
+              <span id="leavePayPreview" class="mono" style="font-size:13px;font-weight:800;color:var(--sky-dark);">Est. Leave Pay: $179.20</span>
             </div>
 
             <div class="grid-2">
@@ -1574,7 +1348,6 @@
             </div>
           </div>
 
-          <!-- Notes -->
           <div class="field">
             <label class="field-label" for="shiftNotes">Notes (Optional)</label>
             <textarea id="shiftNotes" class="textarea" placeholder="Heavy parcels, boxholders, weather delay, etc."></textarea>
@@ -1606,14 +1379,181 @@
       <div id="historyList" class="stack" style="gap:10px;"></div>
     </section>
 
-    <!-- ==================== TAB 4: SETTINGS & ROUTES ==================== -->
+    <!-- ==================== TAB 4: PAY PERIOD AUDIT & DISPUTE SUMMARY ==================== -->
+    <section id="tab-audit" class="tab-panel hidden stack">
+
+      <!-- Formal Print Header (Only visible in Print/PDF) -->
+      <div class="print-only-header">
+        <h1 style="font-size:18pt;font-weight:900;margin-bottom:4px;">Rural Route Pay Period Audit &amp; Dispute Report</h1>
+        <div id="printMetaLine" class="mono" style="font-size:10pt;color:#334155;"></div>
+      </div>
+
+      <!-- 1. Pay Period Selector -->
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h2 class="card-title">Pay Period Audit &amp; Dispute Summary</h2>
+            <p id="auditPeriodSub" class="card-sub">14-day Pay Period (Week 1 Sat&ndash;Fri + Week 2 Sat&ndash;Fri)</p>
+          </div>
+          <div class="flex-row no-print">
+            <button id="btnAuditPrev" type="button" class="btn btn-outline btn-sm" title="Previous Pay Period">&larr; Prev</button>
+            <select id="auditPeriodSelect" class="select" style="width:auto;min-width:210px;"></select>
+            <button id="btnAuditNext" type="button" class="btn btn-outline btn-sm" title="Next Pay Period">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Automatic Payroll Red-Flag Detector -->
+      <div id="auditRedFlagsWrap" class="stack" style="gap:8px;"></div>
+
+      <!-- 3. Paystub Comparison & Discrepancy Calculator -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Compare Against Your Paystub</h3>
+            <p class="card-sub">Enter what your paystub actually paid for this 2-week period to calculate missing OT, Annual Leave, or EMA</p>
+          </div>
+          <button id="btnClearPaystub" type="button" class="btn btn-outline btn-sm no-print">Clear Inputs</button>
+        </div>
+
+        <div class="grid-4">
+          <div class="field">
+            <label class="field-label" for="psRegHours">Paystub Reg / Eval Hrs Paid</label>
+            <input id="psRegHours" type="number" step="0.01" min="0" placeholder="e.g. 80.00" class="input mono" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="psOtHours">Paystub OT (1.5x) Hrs Paid</label>
+            <input id="psOtHours" type="number" step="0.01" min="0" placeholder="e.g. 0.00" class="input mono" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="psAlHours">Paystub Annual Leave Hrs Paid</label>
+            <input id="psAlHours" type="number" step="0.01" min="0" placeholder="e.g. 0.00" class="input mono" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="psEmaDollars">Paystub EMA Paid ($)</label>
+            <input id="psEmaDollars" type="number" step="0.01" min="0" placeholder="e.g. 0.00" class="input mono" />
+          </div>
+        </div>
+
+        <!-- Discrepancy / Shortage Breakdown Box -->
+        <div id="discrepancyBox" class="section-box crimson-box hidden" style="margin-top:14px;">
+          <div class="flex-between">
+            <strong style="font-size:14px;">Paystub Discrepancy &amp; Shortage Breakdown</strong>
+            <span id="discrepancyRateNote" class="card-sub mono">Base $22.40/hr &bull; OT $33.60/hr</span>
+          </div>
+          <div id="discrepancyRows"></div>
+          <div id="discrepancyOtMisclassWarn" class="alert-banner amber hidden"></div>
+          <div id="discrepancyTotalBanner" class="discrepancy-total-banner shortage">
+            ESTIMATED TOTAL UNDERPAYMENT: $0.00
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Week 1 & Week 2 Side-by-Side Audit Cards -->
+      <div class="grid-2">
+        <!-- Week 1 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Week 1</h3>
+              <p id="auditWk1Range" class="card-sub mono">--</p>
+            </div>
+            <span id="auditWk1Badge" class="pill pill-teal">Evaluated Pay</span>
+          </div>
+          <div id="auditWk1Body"></div>
+        </div>
+
+        <!-- Week 2 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Week 2</h3>
+              <p id="auditWk2Range" class="card-sub mono">--</p>
+            </div>
+            <span id="auditWk2Badge" class="pill pill-teal">Evaluated Pay</span>
+          </div>
+          <div id="auditWk2Body"></div>
+        </div>
+      </div>
+
+      <!-- Combined 2-Week Totals Bar -->
+      <div class="summary-strip teal" style="margin-top:0;">
+        <strong>Combined 2-Week Pay Period Totals</strong>
+        <span id="auditCombinedTotals" class="mono">0.00h Reg/Eval &bull; 0.00h OT &bull; 0.00h AL &bull; EMA $0.00 &bull; Gross $0.00</span>
+      </div>
+
+      <!-- 5. Complete Chronological Punch & Shift Log Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Chronological Punch &amp; Shift Log</h3>
+            <p class="card-sub">Every recorded shift, Green Card (PS 1234), break interval, and Annual Leave day in this pay period</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Day</th>
+                <th>Type</th>
+                <th>Route / Task</th>
+                <th>Start&ndash;End</th>
+                <th>Breaks</th>
+                <th>Actual</th>
+                <th>Eval</th>
+                <th>AL</th>
+                <th>EMA Mi</th>
+              </tr>
+            </thead>
+            <tbody id="auditShiftTableBody">
+              <tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">No shifts logged in this Pay Period.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. Carrier Notes & One-Tap Dispute Export Actions -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Dispute Notes &amp; Export Actions</h3>
+            <p class="card-sub">Add carrier/office details before printing or sharing with your union steward or postmaster</p>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label class="field-label" for="auditNotesInput">Dispute Notes / Union Steward Reference</label>
+          <textarea id="auditNotesInput" class="textarea" placeholder="Carrier Name, Office/Station, Pay Period #, Supervisor Notified, Grievance Ref..."></textarea>
+        </div>
+
+        <div class="flex-row no-print">
+          <button id="btnPrintAudit" type="button" class="btn btn-teal">Print / Save PDF Dispute Report</button>
+          <button id="btnCopySteward" type="button" class="btn btn-soft-amber">Copy Steward Summary</button>
+          <button id="btnExportAuditCsv" type="button" class="btn btn-soft-emerald">Export Period CSV</button>
+        </div>
+      </div>
+
+      <!-- Print-Only Signature Line -->
+      <div class="print-only-signature">
+        <div>
+          <div style="border-bottom:1px solid #0f172a;height:32px;"></div>
+          <div style="font-size:9pt;margin-top:4px;">Carrier Signature &amp; Date</div>
+        </div>
+        <div>
+          <div style="border-bottom:1px solid #0f172a;height:32px;"></div>
+          <div style="font-size:9pt;margin-top:4px;">Union Steward / Management Received By &amp; Date</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & ROUTES ==================== -->
     <section id="tab-settings" class="tab-panel hidden stack">
-      <!-- Pay Settings -->
       <div class="card">
         <div class="card-header">
           <div>
             <h2 class="card-title">Pay &amp; EMA Settings</h2>
-            <p class="card-sub">Applies immediately to all calculations and charts</p>
+            <p class="card-sub">Applies immediately to all calculations, charts, and Pay Period audits</p>
           </div>
         </div>
 
@@ -1625,7 +1565,7 @@
             </div>
             <div class="field">
               <label class="field-label" for="setBaseRate">Base Hourly Rate ($)</label>
-              <input id="setBaseRate" type="number" step="0.01" min="0" class="input mono" value="20.38" />
+              <input id="setBaseRate" type="number" step="0.01" min="0" class="input mono" value="22.40" />
             </div>
             <div class="field">
               <label class="field-label" for="setPayPeriodAnchor">Pay Period Start Anchor (Sat)</label>
@@ -1636,11 +1576,11 @@
           <div class="grid-3">
             <div class="field">
               <label class="field-label" for="setEmaMile">EMA Per-Mile Rate ($)</label>
-              <input id="setEmaMile" type="number" step="0.005" min="0" class="input mono" value="1.04" />
+              <input id="setEmaMile" type="number" step="0.005" min="0" class="input mono" value="0.98" />
             </div>
             <div class="field">
               <label class="field-label" for="setEmaDailyMin">EMA Flat Daily Minimum ($)</label>
-              <input id="setEmaDailyMin" type="number" step="0.01" min="0" class="input mono" value="41.60" />
+              <input id="setEmaDailyMin" type="number" step="0.01" min="0" class="input mono" value="39.20" />
             </div>
             <div class="field">
               <label class="field-label" for="setEmaAuxMin">Aux EMA Hourly Minimum ($)</label>
@@ -1713,22 +1653,22 @@
         </div>
 
         <div class="flex-row">
-          <button id="btnLoadSample" type="button" class="btn btn-soft-teal btn-sm">Load Sample Week</button>
-          <button id="btnExportCsv" type="button" class="btn btn-soft-emerald btn-sm">Export CSV</button>
+          <button id="btnLoadSample" type="button" class="btn btn-soft-teal btn-sm">Load Sample Pay Period</button>
+          <button id="btnExportCsv" type="button" class="btn btn-soft-emerald btn-sm">Export All CSV</button>
           <button id="btnExportJson" type="button" class="btn btn-outline btn-sm">Export JSON Backup</button>
           <button id="btnImportJson" type="button" class="btn btn-outline btn-sm">Import JSON Backup</button>
-          <button id="btnClearAll" type="button" class="btn btn-soft-rose btn-sm">Clear All Data</button>
+          <button id="btnClearAll" type="button" class="btn btn-soft-crimson btn-sm">Clear All Data</button>
         </div>
         <input id="jsonImportInput" type="file" accept="application/json,.json" class="hidden" />
       </div>
     </section>
 
     <footer class="app-footer">
-      Independent rural carrier calculator &bull; Private on-device storage
+      Independent rural carrier calculator &bull; Private on-device storage &bull; Not affiliated with any postal or government agency
     </footer>
   </main>
 
-  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <!-- ==================== MOBILE BOTTOM NAV (5 TABS) ==================== -->
   <nav class="mobile-nav" aria-label="Mobile Navigation">
     <div class="mobile-nav-grid">
       <button type="button" class="mob-tab active" data-tab="dashboard">
@@ -1743,6 +1683,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
         <span id="badgeShiftCountMob" class="mob-badge hidden">0</span>
         <span>History</span>
+      </button>
+      <button type="button" class="mob-tab" data-tab="audit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Audit</span>
       </button>
       <button type="button" class="mob-tab" data-tab="settings">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1780,7 +1724,7 @@
       <p id="confirmMessage" class="card-sub" style="font-size:13px;color:var(--text-secondary);"></p>
       <div class="flex-row" style="justify-content:flex-end;">
         <button id="btnConfirmCancel" type="button" class="btn btn-outline btn-sm">Cancel</button>
-        <button id="btnConfirmOk" type="button" class="btn btn-rose btn-sm">Confirm</button>
+        <button id="btnConfirmOk" type="button" class="btn btn-crimson btn-sm">Confirm</button>
       </div>
     </div>
   </div>
@@ -1793,8 +1737,17 @@
     (function () {
       'use strict';
 
-      // -------------------- STORAGE KEYS (PRESERVED FOR BACKWARD COMPATIBILITY) --------------------
+      // -------------------- STORAGE KEYS (WITH LEGACY FALLBACK) --------------------
       const KEYS = {
+        SHIFTS: 'rr_shifts_v1',
+        SETTINGS: 'rr_settings_v1',
+        ROUTES: 'rr_routes_v1',
+        CLOCK: 'rr_clock_v1',
+        THEME: 'rr_theme_v1',
+        AUDIT_NOTES: 'rr_audit_notes_v1',
+      };
+
+      const LEGACY_KEYS = {
         SHIFTS: 'usps_tracker_shifts',
         SETTINGS: 'usps_tracker_settings',
         ROUTES: 'usps_tracker_routes',
@@ -1804,10 +1757,10 @@
 
       const DEFAULT_SETTINGS = {
         role: 'RCA / PTF',
-        baseRate: 20.38,
+        baseRate: 22.40,
         otMult: 1.5,
-        emaMileRate: 1.04,
-        emaDailyMin: 41.60,
+        emaMileRate: 0.98,
+        emaDailyMin: 39.20,
         emaAuxHourlyMin: 11.00,
         defaultBreakMins: 0,
         payPeriodAnchor: '2026-01-03', // Saturday anchor
@@ -1817,10 +1770,11 @@
       let settings = Object.assign({}, DEFAULT_SETTINGS);
       let shifts = [];
       let savedRoutes = [];
-      let clockState = null; // Normalized active punch state
+      let clockState = null;
       let pendingReview = null;
       let activeTab = 'dashboard';
       let activeTimeframe = 'week';
+      let auditSelectedStart = ''; // Saturday start of selected 14-day Pay Period
       let formEntryType = 'route';
       let rtTimeMode = 'clock';
       let gcTimeMode = 'clock';
@@ -1829,6 +1783,7 @@
       let confirmAction = null;
       let deferredInstallPrompt = null;
       let toastTimer = null;
+      let lastAuditSnapshot = null;
 
       // -------------------- UTILITIES --------------------
       function safeNum(v, fb) {
@@ -1873,6 +1828,12 @@
         return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
       }
 
+      function addDaysStr(dateStr, days) {
+        const d = parseLocalDate(dateStr);
+        d.setDate(d.getDate() + days);
+        return toLocalDateStr(d);
+      }
+
       function toTimeHHMM(ms) {
         const d = new Date(ms);
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -1893,6 +1854,20 @@
         return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
       }
 
+      function formatDayDate(str) {
+        const d = parseLocalDate(str);
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatPeriodLabel(startStr) {
+        const endStr = addDaysStr(startStr, 13);
+        const s = parseLocalDate(startStr);
+        const e = parseLocalDate(endStr);
+        const sTxt = s.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const eTxt = e.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        return 'PP: ' + sTxt + ' – ' + eTxt;
+      }
+
       function formatDurationHMS(ms) {
         const totalSec = Math.max(0, Math.floor(ms / 1000));
         const h = Math.floor(totalSec / 3600);
@@ -1907,7 +1882,7 @@
         const ep = endStr.split(':').map(Number);
         if (sp.length < 2 || ep.length < 2) return 0;
         let diffMins = (ep[0] * 60 + ep[1]) - (sp[0] * 60 + sp[1]);
-        if (diffMins < 0) diffMins += 24 * 60; // overnight shift support
+        if (diffMins < 0) diffMins += 24 * 60;
         diffMins = Math.max(0, diffMins - Math.max(0, safeNum(breakMins, 0)));
         return round2(diffMins / 60);
       }
@@ -1922,24 +1897,21 @@
       }
 
       function getWorkweekEnd(weekStartStr) {
-        const d = parseLocalDate(weekStartStr);
-        d.setDate(d.getDate() + 6);
-        return toLocalDateStr(d);
+        return addDaysStr(weekStartStr, 6);
+      }
+
+      function getPayPeriodStartForDate(dateStr) {
+        const targetMs = parseLocalDate(dateStr).getTime();
+        const anchorStr = getWorkweekStart(settings.payPeriodAnchor || DEFAULT_SETTINGS.payPeriodAnchor);
+        const anchorMs = parseLocalDate(anchorStr).getTime();
+        const diffDays = Math.floor((targetMs - anchorMs) / 86400000);
+        const periodIndex = Math.floor(diffDays / 14);
+        return addDaysStr(anchorStr, periodIndex * 14);
       }
 
       function getCurrentPayPeriodBounds() {
-        const todayStr = toLocalDateStr(new Date());
-        const todayMs = parseLocalDate(todayStr).getTime();
-        const anchorStr = getWorkweekStart(settings.payPeriodAnchor || DEFAULT_SETTINGS.payPeriodAnchor);
-        const anchorMs = parseLocalDate(anchorStr).getTime();
-        const dayMs = 86400000;
-        const diffDays = Math.floor((todayMs - anchorMs) / dayMs);
-        const periodIndex = Math.floor(diffDays / 14);
-        const start = parseLocalDate(anchorStr);
-        start.setDate(start.getDate() + periodIndex * 14);
-        const end = new Date(start.getTime());
-        end.setDate(end.getDate() + 13);
-        return { start: toLocalDateStr(start), end: toLocalDateStr(end) };
+        const start = getPayPeriodStartForDate(toLocalDateStr(new Date()));
+        return { start: start, end: addDaysStr(start, 13) };
       }
 
       function formatRouteBadge(routeType, dailyEval) {
@@ -1974,8 +1946,6 @@
         };
       }
 
-      // -------------------- TIMER INTERVAL DISCIPLINE --------------------
-      // ONLY updates textContent of timer display spans — NEVER re-renders buttons!
       function ensureClockTicker() {
         if (clockInterval) {
           clearInterval(clockInterval);
@@ -1993,9 +1963,7 @@
         el.textContent = msg;
         el.className = 'toast ' + (type || '');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          el.classList.add('hidden');
-        }, 3000);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3000);
       }
 
       function openConfirm(title, msg, onConfirm) {
@@ -2010,15 +1978,24 @@
         document.getElementById('confirmModal').classList.add('hidden');
       }
 
-      // -------------------- STORAGE --------------------
+      // -------------------- STORAGE (WITH LEGACY FALLBACK) --------------------
+      function readKeyWithFallback(primary, legacy) {
+        try {
+          const v = localStorage.getItem(primary);
+          if (v !== null) return v;
+          if (legacy) return localStorage.getItem(legacy);
+        } catch (e) {}
+        return null;
+      }
+
       function loadAllData() {
         try {
-          const rawS = localStorage.getItem(KEYS.SETTINGS);
+          const rawS = readKeyWithFallback(KEYS.SETTINGS, LEGACY_KEYS.SETTINGS);
           if (rawS) settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(rawS));
         } catch (e) {}
 
         try {
-          const rawSh = localStorage.getItem(KEYS.SHIFTS);
+          const rawSh = readKeyWithFallback(KEYS.SHIFTS, LEGACY_KEYS.SHIFTS);
           if (rawSh) {
             const parsed = JSON.parse(rawSh);
             if (Array.isArray(parsed)) shifts = parsed;
@@ -2026,7 +2003,7 @@
         } catch (e) {}
 
         try {
-          const rawR = localStorage.getItem(KEYS.ROUTES);
+          const rawR = readKeyWithFallback(KEYS.ROUTES, LEGACY_KEYS.ROUTES);
           if (rawR) {
             const parsed = JSON.parse(rawR);
             if (Array.isArray(parsed)) savedRoutes = parsed;
@@ -2034,25 +2011,19 @@
         } catch (e) {}
 
         try {
-          const rawC = localStorage.getItem(KEYS.CLOCK);
+          const rawC = readKeyWithFallback(KEYS.CLOCK, LEGACY_KEYS.CLOCK);
           if (rawC) clockState = normalizeClockState(JSON.parse(rawC));
-        } catch (e) {
-          clockState = null;
-        }
+        } catch (e) { clockState = null; }
+
+        try {
+          const notes = localStorage.getItem(KEYS.AUDIT_NOTES);
+          if (notes !== null) document.getElementById('auditNotesInput').value = notes;
+        } catch (e) {}
       }
 
-      function saveShifts() {
-        try { localStorage.setItem(KEYS.SHIFTS, JSON.stringify(shifts)); } catch (e) {}
-      }
-
-      function saveSettings() {
-        try { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {}
-      }
-
-      function saveRoutes() {
-        try { localStorage.setItem(KEYS.ROUTES, JSON.stringify(savedRoutes)); } catch (e) {}
-      }
-
+      function saveShifts() { try { localStorage.setItem(KEYS.SHIFTS, JSON.stringify(shifts)); } catch (e) {} }
+      function saveSettings() { try { localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings)); } catch (e) {} }
+      function saveRoutes() { try { localStorage.setItem(KEYS.ROUTES, JSON.stringify(savedRoutes)); } catch (e) {} }
       function saveClock() {
         try {
           if (clockState) localStorage.setItem(KEYS.CLOCK, JSON.stringify(clockState));
@@ -2060,7 +2031,7 @@
         } catch (e) {}
       }
 
-      // -------------------- PWA ICON & MANIFEST (CANVAS) --------------------
+      // -------------------- PWA ICON & MANIFEST --------------------
       function initPwa() {
         try {
           const c = document.createElement('canvas');
@@ -2113,7 +2084,7 @@
           const manifest = {
             name: 'Rural Route Pay & Evaluation Tracker',
             short_name: 'Rural Route',
-            description: 'Independent rural carrier pay, route evaluation, PS 1234 Green Card, and Annual Leave tracker.',
+            description: 'Independent rural carrier pay, route evaluation, PS 1234 Green Card, Annual Leave, and Pay Period Audit tracker.',
             start_url: '.',
             display: 'standalone',
             background_color: '#0b1220',
@@ -2129,7 +2100,6 @@
           deferredInstallPrompt = e;
           document.getElementById('nativeInstallWrap').classList.remove('hidden');
         });
-
         window.addEventListener('appinstalled', function () {
           deferredInstallPrompt = null;
           document.getElementById('nativeInstallWrap').classList.add('hidden');
@@ -2147,33 +2117,28 @@
       }
 
       function initTheme() {
-        let saved = null;
-        try { saved = localStorage.getItem(KEYS.THEME); } catch (e) {}
+        const saved = readKeyWithFallback(KEYS.THEME, LEGACY_KEYS.THEME);
         applyTheme(saved || 'dark');
       }
 
-      // -------------------- PAY ENGINE --------------------
+      // -------------------- 40-HOUR WORKWEEK PAY ENGINE --------------------
       function calculateEma(emaType, miles, customEma, gcHrs, routeActHrs) {
         const mi = Math.max(0, safeNum(miles, 0));
-        const rate = Math.max(0, safeNum(settings.emaMileRate, 1.04));
-        const dailyMin = Math.max(0, safeNum(settings.emaDailyMin, 41.60));
+        const rate = Math.max(0, safeNum(settings.emaMileRate, 0.98));
+        const dailyMin = Math.max(0, safeNum(settings.emaDailyMin, 39.20));
         const auxMin = Math.max(0, safeNum(settings.emaAuxHourlyMin, 11.00));
 
-        if (emaType === 'route_pov') {
-          return round2(Math.max(mi * rate, dailyMin));
-        }
+        if (emaType === 'route_pov') return round2(Math.max(mi * rate, dailyMin));
         if (emaType === 'aux_pov') {
           const hrs = gcHrs > 0 ? gcHrs : routeActHrs;
           return round2(Math.max(mi * rate, hrs * auxMin));
         }
-        if (emaType === 'custom') {
-          return round2(Math.max(0, safeNum(customEma, 0)));
-        }
+        if (emaType === 'custom') return round2(Math.max(0, safeNum(customEma, 0)));
         return 0;
       }
 
       function computeAllWeeks() {
-        const baseRate = Math.max(0, safeNum(settings.baseRate, 20.38));
+        const baseRate = Math.max(0, safeNum(settings.baseRate, 22.40));
         const otMult = Math.max(1, safeNum(settings.otMult, 1.5));
         const weeksMap = {};
         const enrichedById = {};
@@ -2193,6 +2158,13 @@
               totalRouteActual: 0,
               totalGcActual: 0,
               totalActualHours: 0,
+              totalEvalHours: 0,
+              totalLeaveHours: 0,
+              totalEmaMiles: 0,
+              totalEmaPay: 0,
+              payableRegEvalHours: 0,
+              payableOtHours: 0,
+              weekGrossPay: 0,
               isOver40: false,
             };
           }
@@ -2223,10 +2195,8 @@
             const emaPay = isLeave ? 0 : calculateEma(s.emaType || 'none', s.miles, s.customEma, gcAct, rAct);
             const leavePay = round2(leaveHrs * baseRate);
 
-            let routeWages = 0;
-            let gcPay = 0;
-            let otPay = 0;
-            let totalWagesAndOt = 0;
+            let routeWages = 0, gcPay = 0, otPay = 0, totalWagesAndOt = 0;
+            let shiftRegPayableHrs = 0, shiftOtHrs = 0;
 
             if (!isLeave) {
               if (!wk.isOver40) {
@@ -2234,6 +2204,8 @@
                 gcPay = round2(gcAct * baseRate);
                 otPay = 0;
                 totalWagesAndOt = round2(routeWages + gcPay);
+                shiftRegPayableHrs = round2(rEval + gcAct);
+                shiftOtHrs = 0;
               } else {
                 const prev = runningActual;
                 const next = runningActual + totalAct;
@@ -2245,6 +2217,8 @@
                 const gcRatio = totalAct > 0 ? gcAct / totalAct : 0;
                 gcPay = round2(totalWagesAndOt * gcRatio);
                 routeWages = round2(straightPay * (1 - gcRatio));
+                shiftRegPayableHrs = round2(straightPortion);
+                shiftOtHrs = round2(otPortion);
               }
               runningActual += totalAct;
             }
@@ -2252,6 +2226,14 @@
             const grossPay = round2(totalWagesAndOt + leavePay + emaPay);
             const effRate = totalAct > 0 ? round2(totalWagesAndOt / totalAct) : 0;
             const timeSaved = (s.entryType === 'greencard' || isLeave || s.routeType === 'Hourly') ? 0 : round2(rEval - rAct);
+
+            wk.totalEvalHours = round2(wk.totalEvalHours + rEval);
+            wk.totalLeaveHours = round2(wk.totalLeaveHours + leaveHrs);
+            wk.totalEmaMiles = round2(wk.totalEmaMiles + (isLeave ? 0 : Math.max(0, safeNum(s.miles, 0))));
+            wk.totalEmaPay = round2(wk.totalEmaPay + emaPay);
+            wk.payableRegEvalHours = round2(wk.payableRegEvalHours + shiftRegPayableHrs);
+            wk.payableOtHours = round2(wk.payableOtHours + shiftOtHrs);
+            wk.weekGrossPay = round2(wk.weekGrossPay + grossPay);
 
             enrichedById[s.id] = {
               shift: s,
@@ -2264,6 +2246,8 @@
               totalActual: totalAct,
               routeEval: rEval,
               payableEvalPlusGc: round2(rEval + gcAct),
+              shiftRegPayableHrs: shiftRegPayableHrs,
+              shiftOtHrs: shiftOtHrs,
               timeSaved: timeSaved,
               routeWages: routeWages,
               gcPay: gcPay,
@@ -2294,9 +2278,7 @@
           return shifts.filter(function (s) { return s.date >= pp.start && s.date <= pp.end; });
         }
         if (activeTimeframe === '30days') {
-          const d = new Date();
-          d.setDate(d.getDate() - 29);
-          const cutoff = toLocalDateStr(d);
+          const cutoff = addDaysStr(todayStr, -29);
           return shifts.filter(function (s) { return s.date >= cutoff && s.date <= todayStr; });
         }
         return shifts.slice();
@@ -2355,7 +2337,7 @@
             '</div>' +
             '<div class="flex-row">' +
             '<button type="button" class="btn btn-outline btn-sm sr-edit-btn" data-id="' + escHtml(r.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-soft-rose btn-sm sr-del-btn" data-id="' + escHtml(r.id) + '">Delete</button>' +
+            '<button type="button" class="btn btn-soft-crimson btn-sm sr-del-btn" data-id="' + escHtml(r.id) + '">Delete</button>' +
             '</div>' +
             '</div>'
           );
@@ -2368,9 +2350,7 @@
         if (!clockState) return 0;
         const now = Date.now();
         let totalBreak = safeNum(clockState.breakMsTotal, 0);
-        if (clockState.onBreak && clockState.breakStartMs) {
-          totalBreak += Math.max(0, now - clockState.breakStartMs);
-        }
+        if (clockState.onBreak && clockState.breakStartMs) totalBreak += Math.max(0, now - clockState.breakStartMs);
         return Math.max(0, (now - clockState.startMs) - totalBreak);
       }
 
@@ -2378,9 +2358,7 @@
         clockState = normalizeClockState(clockState);
         if (!clockState) return 0;
         let totalBreak = safeNum(clockState.breakMsTotal, 0);
-        if (clockState.onBreak && clockState.breakStartMs) {
-          totalBreak += Math.max(0, Date.now() - clockState.breakStartMs);
-        }
+        if (clockState.onBreak && clockState.breakStartMs) totalBreak += Math.max(0, Date.now() - clockState.breakStartMs);
         return Math.round(totalBreak / 60000);
       }
 
@@ -2505,7 +2483,7 @@
         updateClockTick();
       }
 
-      // Strictly updates ONLY textContent of timer spans (never re-renders buttons)
+      // Strictly updates ONLY textContent of timer spans
       function updateClockTick() {
         if (!clockState) return;
         const hms = formatDurationHMS(getElapsedClockMs());
@@ -2515,10 +2493,8 @@
         document.getElementById('clockStartedMeta').textContent =
           'Started ' + toTimeHHMM(clockState.startMs) + ' • Break: ' + breakMins + 'm';
         document.getElementById('breakTotalLabel').textContent = 'Total Break: ' + breakMins + ' min';
-
         if (clockState.onBreak && clockState.breakStartMs) {
-          const curBreakMs = Math.max(0, Date.now() - clockState.breakStartMs);
-          document.getElementById('breakLiveTimer').textContent = formatDurationHMS(curBreakMs);
+          document.getElementById('breakLiveTimer').textContent = formatDurationHMS(Math.max(0, Date.now() - clockState.breakStartMs));
         }
       }
 
@@ -2567,6 +2543,7 @@
           endTime: endStr,
           rawElapsedMs: Math.max(0, endMs - clockState.startMs),
           breakMins: breakMins,
+          breakLogs: Array.isArray(clockState.breaks) ? clockState.breaks.slice() : [],
           netHours: netHrs,
           isShortTest: isShortTest,
           routeId: matchedRoute ? matchedRoute.id : '',
@@ -2593,10 +2570,7 @@
 
       function renderReviewBar() {
         const bar = document.getElementById('clockReviewBar');
-        if (!pendingReview) {
-          bar.classList.add('hidden');
-          return;
-        }
+        if (!pendingReview) { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
         const isGc = pendingReview.mode === 'greencard';
         bar.classList.toggle('gc-review', isGc);
@@ -2660,6 +2634,7 @@
             gcBreakMins: pendingReview.breakMins,
             gcHours: editedNet,
             gcTask: gcTask,
+            breakLogs: pendingReview.breakLogs || [],
             annualLeaveHours: 0,
             emaType: gcEmaType,
             miles: gcEmaType === 'none' ? 0 : gcMiles,
@@ -2701,6 +2676,7 @@
           gcBreakMins: 0,
           gcHours: 0,
           gcTask: '',
+          breakLogs: pendingReview.breakLogs || [],
           annualLeaveHours: 0,
           emaType: miles > 0 ? 'route_pov' : 'none',
           miles: miles,
@@ -2739,8 +2715,7 @@
       function setRouteTimeMode(mode) {
         rtTimeMode = mode === 'decimal' ? 'decimal' : 'clock';
         document.querySelectorAll('.rt-mode-btn').forEach(function (b) {
-          const act = b.dataset.mode === rtTimeMode;
-          b.className = 'btn btn-sm rt-mode-btn ' + (act ? 'btn-teal' : 'btn-outline');
+          b.className = 'btn btn-sm rt-mode-btn ' + (b.dataset.mode === rtTimeMode ? 'btn-teal' : 'btn-outline');
         });
         document.getElementById('rtClockInputs').classList.toggle('hidden', rtTimeMode !== 'clock');
         document.getElementById('rtDecimalInputs').classList.toggle('hidden', rtTimeMode !== 'decimal');
@@ -2750,8 +2725,7 @@
       function setGcTimeMode(mode) {
         gcTimeMode = mode === 'decimal' ? 'decimal' : 'clock';
         document.querySelectorAll('.gc-mode-btn').forEach(function (b) {
-          const act = b.dataset.mode === gcTimeMode;
-          b.className = 'btn btn-sm gc-mode-btn ' + (act ? 'btn-emerald' : 'btn-outline');
+          b.className = 'btn btn-sm gc-mode-btn ' + (b.dataset.mode === gcTimeMode ? 'btn-emerald' : 'btn-outline');
         });
         document.getElementById('gcClockInputs').classList.toggle('hidden', gcTimeMode !== 'clock');
         document.getElementById('gcDecimalInputs').classList.toggle('hidden', gcTimeMode !== 'decimal');
@@ -2787,7 +2761,7 @@
         document.getElementById('emaComputedPreview').textContent = 'Est. EMA: ' + fmtMoney(estEma);
 
         const leaveHrs = Math.max(0, safeNum(document.getElementById('annualLeaveHours').value, 0));
-        const leavePay = round2(leaveHrs * Math.max(0, safeNum(settings.baseRate, 20.38)));
+        const leavePay = round2(leaveHrs * Math.max(0, safeNum(settings.baseRate, 22.40)));
         document.getElementById('leavePayPreview').textContent = 'Est. Leave Pay: ' + fmtMoney(leavePay);
       }
 
@@ -2878,7 +2852,7 @@
         switchTab('log');
       }
 
-      // -------------------- DASHBOARD & NATIVE CANVAS CHART --------------------
+      // -------------------- NATIVE CANVAS CHART --------------------
       let lastChartData = null;
 
       function renderCanvasChart() {
@@ -2922,9 +2896,8 @@
         ctx.font = '600 11px ui-monospace, monospace';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        const steps = 4;
-        for (let i = 0; i <= steps; i++) {
-          const val = (maxVal / steps) * i;
+        for (let i = 0; i <= 4; i++) {
+          const val = (maxVal / 4) * i;
           const y = pad.top + plotH - (val / maxVal) * plotH;
           ctx.strokeStyle = gridColor;
           ctx.lineWidth = 1;
@@ -2975,6 +2948,345 @@
         }
       }
 
+      // -------------------- PAY PERIOD AUDIT & DISPUTE ENGINE --------------------
+      function populateAuditPeriodDropdown() {
+        const curStart = getCurrentPayPeriodBounds().start;
+        if (!auditSelectedStart) auditSelectedStart = curStart;
+
+        const periodSet = {};
+        periodSet[curStart] = true;
+        periodSet[auditSelectedStart] = true;
+        shifts.forEach(function (s) {
+          periodSet[getPayPeriodStartForDate(s.date)] = true;
+        });
+
+        const sortedStarts = Object.keys(periodSet).sort(function (a, b) { return b.localeCompare(a); });
+        const sel = document.getElementById('auditPeriodSelect');
+        sel.innerHTML = sortedStarts.map(function (st) {
+          const tag = st === curStart ? ' (Current)' : '';
+          return '<option value="' + escHtml(st) + '">' + escHtml(formatPeriodLabel(st) + tag) + '</option>';
+        }).join('');
+        sel.value = auditSelectedStart;
+      }
+
+      function renderAuditWeekCard(wk, prefix) {
+        const badgeEl = document.getElementById(prefix + 'Badge');
+        const bodyEl = document.getElementById(prefix + 'Body');
+        document.getElementById(prefix + 'Range').textContent =
+          formatShortDate(wk.weekStart) + ' – ' + formatShortDate(wk.weekEnd) + ' (Sat–Fri)';
+
+        if (wk.isOver40) {
+          badgeEl.textContent = 'OVER 40 — 1.5x OT MODE';
+          badgeEl.className = 'pill pill-crimson';
+        } else {
+          badgeEl.textContent = 'Evaluated Pay';
+          badgeEl.className = 'pill pill-teal';
+        }
+
+        bodyEl.innerHTML =
+          '<div class="audit-kv"><span>Route Actual Hrs</span><strong class="mono">' + wk.totalRouteActual.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>Green Card (1234) Actual</span><strong class="mono" style="color:var(--emerald-dark);">' + wk.totalGcActual.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>Total Actual Worked</span><strong class="mono">' + wk.totalActualHours.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>Payable Reg / Eval Hrs</span><strong class="mono">' + wk.payableRegEvalHours.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>Payable OT Hrs (1.5x)</span><strong class="mono ' + (wk.payableOtHours > 0 ? 'text-negative' : '') + '">' + wk.payableOtHours.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>Annual Leave Hrs</span><strong class="mono" style="color:var(--sky-dark);">' + wk.totalLeaveHours.toFixed(2) + ' h</strong></div>' +
+          '<div class="audit-kv"><span>EMA Miles &amp; Pay</span><strong class="mono">' + wk.totalEmaMiles.toFixed(1) + ' mi / ' + fmtMoney(wk.totalEmaPay) + '</strong></div>' +
+          '<div class="audit-kv"><strong>Est. Week Gross Pay</strong><strong class="mono" style="font-size:15px;">' + fmtMoney(wk.weekGrossPay) + '</strong></div>';
+      }
+
+      function renderAuditTab(payData) {
+        populateAuditPeriodDropdown();
+        const ppStart = auditSelectedStart;
+        const wk1Start = ppStart;
+        const wk2Start = addDaysStr(ppStart, 7);
+        const ppEnd = addDaysStr(ppStart, 13);
+
+        document.getElementById('auditPeriodSub').textContent =
+          formatPeriodLabel(ppStart) + ' • Week 1 (' + formatShortDate(wk1Start) + '–' + formatShortDate(addDaysStr(wk1Start, 6)) + ') & Week 2 (' + formatShortDate(wk2Start) + '–' + formatShortDate(ppEnd) + ')';
+        document.getElementById('printMetaLine').textContent =
+          formatPeriodLabel(ppStart) + '  |  Role: ' + (settings.role || 'RCA / PTF') +
+          '  |  Base: ' + fmtMoney(settings.baseRate) + '/hr  |  OT (1.5x): ' + fmtMoney(settings.baseRate * 1.5) + '/hr  |  Generated: ' + toLocalDateStr(new Date());
+
+        function emptyWk(st) {
+          return {
+            weekStart: st, weekEnd: getWorkweekEnd(st), shifts: [],
+            totalRouteActual: 0, totalGcActual: 0, totalActualHours: 0,
+            totalEvalHours: 0, totalLeaveHours: 0, totalEmaMiles: 0, totalEmaPay: 0,
+            payableRegEvalHours: 0, payableOtHours: 0, weekGrossPay: 0, isOver40: false,
+          };
+        }
+
+        const wk1 = payData.weeksMap[wk1Start] || emptyWk(wk1Start);
+        const wk2 = payData.weeksMap[wk2Start] || emptyWk(wk2Start);
+
+        // Red-Flag Detector
+        const flags = [];
+        if (wk1.isOver40) {
+          flags.push({
+            cls: 'crimson',
+            text: 'Week 1 OT Triggered: ' + wk1.totalActualHours.toFixed(2) + ' actual hrs worked → ' +
+              wk1.payableOtHours.toFixed(2) + ' hrs MUST be paid at 1.5x OT (' + fmtMoney(settings.baseRate * 1.5) + '/hr), not flat 40 or evaluated!'
+          });
+        }
+        if (wk2.isOver40) {
+          flags.push({
+            cls: 'crimson',
+            text: 'Week 2 OT Triggered: ' + wk2.totalActualHours.toFixed(2) + ' actual hrs worked → ' +
+              wk2.payableOtHours.toFixed(2) + ' hrs MUST be paid at 1.5x OT (' + fmtMoney(settings.baseRate * 1.5) + '/hr), not flat 40 or evaluated!'
+          });
+        }
+        const ppGcHrs = round2(wk1.totalGcActual + wk2.totalGcActual);
+        if (ppGcHrs > 0) {
+          flags.push({
+            cls: 'emerald',
+            text: 'Green Card (PS Form 1234) Logged: ' + ppGcHrs.toFixed(2) + ' hrs recorded this pay period — verify management entered all 1234 time into actual hours & pay.'
+          });
+        }
+        const ppAlHrs = round2(wk1.totalLeaveHours + wk2.totalLeaveHours);
+        if (ppAlHrs > 0) {
+          flags.push({
+            cls: 'sky',
+            text: 'Annual Leave Logged: ' + ppAlHrs.toFixed(2) + ' hrs recorded (' + fmtMoney(ppAlHrs * settings.baseRate) + ') — verify AL was paid separately at straight base rate.'
+          });
+        }
+
+        const flagsWrap = document.getElementById('auditRedFlagsWrap');
+        if (flags.length === 0) {
+          flagsWrap.innerHTML = '';
+        } else {
+          flagsWrap.innerHTML = flags.map(function (f) {
+            return '<div class="alert-banner ' + f.cls + '"><span>&#9888;</span><span>' + escHtml(f.text) + '</span></div>';
+          }).join('');
+        }
+
+        renderAuditWeekCard(wk1, 'auditWk1');
+        renderAuditWeekCard(wk2, 'auditWk2');
+
+        const combReg = round2(wk1.payableRegEvalHours + wk2.payableRegEvalHours);
+        const combOt = round2(wk1.payableOtHours + wk2.payableOtHours);
+        const combAl = ppAlHrs;
+        const combEma = round2(wk1.totalEmaPay + wk2.totalEmaPay);
+        const combGross = round2(wk1.weekGrossPay + wk2.weekGrossPay);
+
+        document.getElementById('auditCombinedTotals').textContent =
+          combReg.toFixed(2) + 'h Reg/Eval • ' + combOt.toFixed(2) + 'h OT (1.5x) • ' +
+          combAl.toFixed(2) + 'h AL • EMA ' + fmtMoney(combEma) + ' • Gross ' + fmtMoney(combGross);
+
+        // Chronological Shift Log Table
+        const ppShifts = shifts.filter(function (s) {
+          return s.date >= ppStart && s.date <= ppEnd;
+        }).sort(function (a, b) {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.routeStartTime || a.gcStartTime || '').localeCompare(b.routeStartTime || b.gcStartTime || '');
+        });
+
+        const tbody = document.getElementById('auditShiftTableBody');
+        if (ppShifts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-muted" style="text-align:center;padding:18px;">No shifts logged in this Pay Period.</td></tr>';
+        } else {
+          tbody.innerHTML = ppShifts.map(function (s) {
+            const info = payData.enrichedById[s.id];
+            const typeLabel = s.entryType === 'leave' ? 'Annual Leave'
+              : s.entryType === 'greencard' ? 'GC 1234'
+              : s.entryType === 'both' ? 'Route + GC'
+              : 'Route';
+            const routeTask = s.entryType === 'leave' ? 'Annual Leave'
+              : s.entryType === 'greencard' ? (s.gcTask || 'Green Card (1234)')
+              : s.entryType === 'both' ? ((s.routeName || 'Route') + ' + ' + (s.gcTask || 'GC 1234'))
+              : (s.routeName || 'Route');
+
+            let timeStr = '—';
+            if (s.entryType === 'route' && s.routeStartTime && s.routeEndTime) timeStr = s.routeStartTime + '–' + s.routeEndTime;
+            else if (s.entryType === 'greencard' && s.gcStartTime && s.gcEndTime) timeStr = s.gcStartTime + '–' + s.gcEndTime;
+            else if (s.entryType === 'both') {
+              const p1 = (s.routeStartTime && s.routeEndTime) ? (s.routeStartTime + '–' + s.routeEndTime) : '';
+              const p2 = (s.gcStartTime && s.gcEndTime) ? (' / GC ' + s.gcStartTime + '–' + s.gcEndTime) : '';
+              timeStr = (p1 + p2) || '—';
+            }
+
+            const totBrk = safeNum(s.routeBreakMins, 0) + safeNum(s.gcBreakMins, 0);
+            let brkTxt = totBrk + 'm';
+            if (Array.isArray(s.breakLogs) && s.breakLogs.length > 0) {
+              brkTxt += ' (' + s.breakLogs.map(function (b) { return formatTime12h(b.startIso) + '–' + formatTime12h(b.endIso); }).join(', ') + ')';
+            }
+
+            return (
+              '<tr>' +
+              '<td class="mono">' + escHtml(formatDayDate(s.date)) + '</td>' +
+              '<td><strong>' + escHtml(typeLabel) + '</strong></td>' +
+              '<td>' + escHtml(routeTask) + '</td>' +
+              '<td class="mono">' + escHtml(timeStr) + '</td>' +
+              '<td class="mono">' + escHtml(brkTxt) + '</td>' +
+              '<td class="mono">' + info.totalActual.toFixed(2) + '</td>' +
+              '<td class="mono">' + info.routeEval.toFixed(2) + '</td>' +
+              '<td class="mono">' + info.leaveHours.toFixed(2) + '</td>' +
+              '<td class="mono">' + safeNum(s.miles, 0).toFixed(1) + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        lastAuditSnapshot = {
+          ppStart: ppStart,
+          ppEnd: ppEnd,
+          wk1: wk1,
+          wk2: wk2,
+          combReg: combReg,
+          combOt: combOt,
+          combAl: combAl,
+          combEma: combEma,
+          combGross: combGross,
+          ppShifts: ppShifts,
+          enrichedById: payData.enrichedById,
+        };
+
+        updatePaystubDiscrepancy();
+      }
+
+      function updatePaystubDiscrepancy() {
+        const box = document.getElementById('discrepancyBox');
+        if (!lastAuditSnapshot) { box.classList.add('hidden'); return; }
+
+        const vReg = document.getElementById('psRegHours').value.trim();
+        const vOt = document.getElementById('psOtHours').value.trim();
+        const vAl = document.getElementById('psAlHours').value.trim();
+        const vEma = document.getElementById('psEmaDollars').value.trim();
+
+        if (vReg === '' && vOt === '' && vAl === '' && vEma === '') {
+          box.classList.add('hidden');
+          lastAuditSnapshot.discrepancy = null;
+          return;
+        }
+
+        box.classList.remove('hidden');
+        const base = Math.max(0, safeNum(settings.baseRate, 22.40));
+        const otRate = round2(base * Math.max(1, safeNum(settings.otMult, 1.5)));
+        document.getElementById('discrepancyRateNote').textContent = 'Base ' + fmtMoney(base) + '/hr • OT ' + fmtMoney(otRate) + '/hr';
+
+        const psReg = vReg === '' ? lastAuditSnapshot.combReg : Math.max(0, safeNum(vReg, 0));
+        const psOt = vOt === '' ? lastAuditSnapshot.combOt : Math.max(0, safeNum(vOt, 0));
+        const psAl = vAl === '' ? lastAuditSnapshot.combAl : Math.max(0, safeNum(vAl, 0));
+        const psEma = vEma === '' ? lastAuditSnapshot.combEma : Math.max(0, safeNum(vEma, 0));
+
+        const diffRegHrs = round2(lastAuditSnapshot.combReg - psReg);
+        const diffRegPay = round2(diffRegHrs * base);
+
+        const diffOtHrs = round2(lastAuditSnapshot.combOt - psOt);
+        const diffOtPay = round2(diffOtHrs * otRate);
+
+        const diffAlHrs = round2(lastAuditSnapshot.combAl - psAl);
+        const diffAlPay = round2(diffAlHrs * base);
+
+        const diffEmaPay = round2(lastAuditSnapshot.combEma - psEma);
+
+        const totalShortage = round2(diffRegPay + diffOtPay + diffAlPay + diffEmaPay);
+
+        document.getElementById('discrepancyRows').innerHTML =
+          '<div class="audit-kv"><span>Reg / Eval Hours (Tracked ' + lastAuditSnapshot.combReg.toFixed(2) + 'h vs Paid ' + psReg.toFixed(2) + 'h)</span>' +
+          '<strong class="mono ' + (diffRegPay > 0 ? 'text-negative' : '') + '">' + (diffRegHrs >= 0 ? '+' : '') + diffRegHrs.toFixed(2) + 'h (' + fmtMoney(diffRegPay) + ')</strong></div>' +
+          '<div class="audit-kv"><span>Overtime 1.5x Hours (Tracked ' + lastAuditSnapshot.combOt.toFixed(2) + 'h vs Paid ' + psOt.toFixed(2) + 'h)</span>' +
+          '<strong class="mono ' + (diffOtPay > 0 ? 'text-negative' : '') + '">' + (diffOtHrs >= 0 ? '+' : '') + diffOtHrs.toFixed(2) + 'h (' + fmtMoney(diffOtPay) + ')</strong></div>' +
+          '<div class="audit-kv"><span>Annual Leave Hours (Tracked ' + lastAuditSnapshot.combAl.toFixed(2) + 'h vs Paid ' + psAl.toFixed(2) + 'h)</span>' +
+          '<strong class="mono ' + (diffAlPay > 0 ? 'text-negative' : '') + '">' + (diffAlHrs >= 0 ? '+' : '') + diffAlHrs.toFixed(2) + 'h (' + fmtMoney(diffAlPay) + ')</strong></div>' +
+          '<div class="audit-kv"><span>EMA Reimbursement (Tracked ' + fmtMoney(lastAuditSnapshot.combEma) + ' vs Paid ' + fmtMoney(psEma) + ')</span>' +
+          '<strong class="mono ' + (diffEmaPay > 0 ? 'text-negative' : '') + '">' + fmtMoney(diffEmaPay) + '</strong></div>';
+
+        const misclassEl = document.getElementById('discrepancyOtMisclassWarn');
+        if (diffOtHrs > 0.05 && diffRegHrs < -0.05) {
+          misclassEl.textContent = 'Possible OT Misclassification Detected: Your paystub shows ' + Math.abs(diffRegHrs).toFixed(2) +
+            ' extra straight-time hours while missing ' + diffOtHrs.toFixed(2) + ' OT hours. Overtime hours over 40/week must be paid at 1.5x, not straight time.';
+          misclassEl.classList.remove('hidden');
+        } else {
+          misclassEl.classList.add('hidden');
+        }
+
+        const banner = document.getElementById('discrepancyTotalBanner');
+        if (Math.abs(totalShortage) <= 0.05) {
+          banner.className = 'discrepancy-total-banner match';
+          banner.textContent = 'PAYSTUB MATCHES TRACKED HOURS';
+        } else if (totalShortage > 0.05) {
+          banner.className = 'discrepancy-total-banner shortage';
+          banner.textContent = 'ESTIMATED TOTAL UNDERPAYMENT: ' + fmtMoney(totalShortage);
+        } else {
+          banner.className = 'discrepancy-total-banner match';
+          banner.textContent = 'PAYSTUB OVERPAYMENT DIFFERENCE: ' + fmtMoney(Math.abs(totalShortage));
+        }
+
+        lastAuditSnapshot.discrepancy = {
+          psReg: psReg, psOt: psOt, psAl: psAl, psEma: psEma,
+          diffRegHrs: diffRegHrs, diffRegPay: diffRegPay,
+          diffOtHrs: diffOtHrs, diffOtPay: diffOtPay,
+          diffAlHrs: diffAlHrs, diffAlPay: diffAlPay,
+          diffEmaPay: diffEmaPay, totalShortage: totalShortage,
+        };
+      }
+
+      function buildStewardSummaryText() {
+        if (!lastAuditSnapshot) return '';
+        const s = lastAuditSnapshot;
+        const notes = document.getElementById('auditNotesInput').value.trim();
+        const lines = [
+          '=== RURAL ROUTE PAY PERIOD AUDIT SUMMARY ===',
+          formatPeriodLabel(s.ppStart),
+          'Role: ' + (settings.role || 'RCA / PTF') + ' | Base: ' + fmtMoney(settings.baseRate) + '/hr | OT (1.5x): ' + fmtMoney(settings.baseRate * 1.5) + '/hr',
+          '',
+          'WEEK 1 (' + formatShortDate(s.wk1.weekStart) + ' - ' + formatShortDate(s.wk1.weekEnd) + ') [' + (s.wk1.isOver40 ? 'OVER 40 - 1.5x OT MODE' : 'Evaluated Pay') + ']:',
+          '  Actual Worked: ' + s.wk1.totalActualHours.toFixed(2) + 'h (Route ' + s.wk1.totalRouteActual.toFixed(2) + 'h + GC 1234 ' + s.wk1.totalGcActual.toFixed(2) + 'h)',
+          '  Payable: ' + s.wk1.payableRegEvalHours.toFixed(2) + 'h Reg/Eval | ' + s.wk1.payableOtHours.toFixed(2) + 'h OT (1.5x) | ' + s.wk1.totalLeaveHours.toFixed(2) + 'h AL | EMA ' + fmtMoney(s.wk1.totalEmaPay) + ' | Est Gross ' + fmtMoney(s.wk1.weekGrossPay),
+          '',
+          'WEEK 2 (' + formatShortDate(s.wk2.weekStart) + ' - ' + formatShortDate(s.wk2.weekEnd) + ') [' + (s.wk2.isOver40 ? 'OVER 40 - 1.5x OT MODE' : 'Evaluated Pay') + ']:',
+          '  Actual Worked: ' + s.wk2.totalActualHours.toFixed(2) + 'h (Route ' + s.wk2.totalRouteActual.toFixed(2) + 'h + GC 1234 ' + s.wk2.totalGcActual.toFixed(2) + 'h)',
+          '  Payable: ' + s.wk2.payableRegEvalHours.toFixed(2) + 'h Reg/Eval | ' + s.wk2.payableOtHours.toFixed(2) + 'h OT (1.5x) | ' + s.wk2.totalLeaveHours.toFixed(2) + 'h AL | EMA ' + fmtMoney(s.wk2.totalEmaPay) + ' | Est Gross ' + fmtMoney(s.wk2.weekGrossPay),
+          '',
+          '2-WEEK COMBINED TOTALS:',
+          '  Reg/Eval: ' + s.combReg.toFixed(2) + 'h | OT (1.5x): ' + s.combOt.toFixed(2) + 'h | AL: ' + s.combAl.toFixed(2) + 'h | EMA: ' + fmtMoney(s.combEma) + ' | Est Gross: ' + fmtMoney(s.combGross),
+        ];
+
+        if (s.discrepancy) {
+          const d = s.discrepancy;
+          lines.push('');
+          lines.push('PAYSTUB DISCREPANCY CHECK:');
+          lines.push('  Reg/Eval Diff: ' + d.diffRegHrs.toFixed(2) + 'h (' + fmtMoney(d.diffRegPay) + ')');
+          lines.push('  OT 1.5x Diff: ' + d.diffOtHrs.toFixed(2) + 'h (' + fmtMoney(d.diffOtPay) + ')');
+          lines.push('  Annual Leave Diff: ' + d.diffAlHrs.toFixed(2) + 'h (' + fmtMoney(d.diffAlPay) + ')');
+          lines.push('  EMA Diff: ' + fmtMoney(d.diffEmaPay));
+          lines.push('  >>> ESTIMATED TOTAL UNDERPAYMENT: ' + fmtMoney(d.totalShortage));
+        }
+
+        if (notes) {
+          lines.push('');
+          lines.push('CARRIER / STEWARD NOTES:');
+          lines.push('  ' + notes);
+        }
+
+        lines.push('');
+        lines.push('CHRONOLOGICAL SHIFT LOG (' + s.ppShifts.length + ' entries):');
+        s.ppShifts.forEach(function (sh) {
+          const info = s.enrichedById[sh.id];
+          const t = sh.entryType === 'leave' ? ('AL ' + info.leaveHours.toFixed(2) + 'h')
+            : sh.entryType === 'greencard' ? ('GC 1234: ' + (sh.gcTask || 'Assist') + ' ' + info.gcActual.toFixed(2) + 'h')
+            : (sh.routeName + ' (Act ' + info.routeActual.toFixed(2) + 'h / Eval ' + info.routeEval.toFixed(2) + 'h' + (info.gcActual > 0 ? ' + GC ' + info.gcActual.toFixed(2) + 'h' : '') + ')');
+          lines.push('  - ' + sh.date + ': ' + t + (safeNum(sh.miles, 0) > 0 ? ' [' + sh.miles + ' mi]' : ''));
+        });
+
+        return lines.join('\n');
+      }
+
+      function copyTextReliable(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // -------------------- RENDER ALL --------------------
       function renderAll() {
         const payData = computeAllWeeks();
         const weeksMap = payData.weeksMap;
@@ -3008,7 +3320,7 @@
         const modePill = document.getElementById('payModePill');
         if (wk.isOver40) {
           modePill.textContent = 'Actual + 1.5x OT Mode';
-          modePill.className = 'pill pill-amber';
+          modePill.className = 'pill pill-crimson';
           document.getElementById('wkRemainingText').textContent = round2(wk.totalActualHours - 40).toFixed(2) + ' hrs OT';
         } else {
           modePill.textContent = 'Evaluated Pay Mode';
@@ -3130,14 +3442,15 @@
           labels: dates.map(formatShortDate),
           series: [
             { label: 'Route Eval', color: '#0f766e', data: dates.map(function (d) { return round2(byDay[d].evalH); }) },
-            { label: 'Route Actual', color: '#f59e0b', data: dates.map(function (d) { return round2(byDay[d].rtAct); }) },
-            { label: 'Green Card', color: '#10b981', data: dates.map(function (d) { return round2(byDay[d].gcAct); }) },
-            { label: 'Annual Leave', color: '#0ea5e9', data: dates.map(function (d) { return round2(byDay[d].leaveH); }) },
+            { label: 'Route Actual', color: '#d97706', data: dates.map(function (d) { return round2(byDay[d].rtAct); }) },
+            { label: 'Green Card', color: '#059669', data: dates.map(function (d) { return round2(byDay[d].gcAct); }) },
+            { label: 'Annual Leave', color: '#0284c7', data: dates.map(function (d) { return round2(byDay[d].leaveH); }) },
           ],
         };
         if (activeTab === 'dashboard') renderCanvasChart();
 
         renderHistory(enrichedById);
+        renderAuditTab(payData);
       }
 
       function renderHistory(enrichedById) {
@@ -3176,12 +3489,8 @@
               metaHtml += '<span class="pill pill-emerald mono">GC: ' + info.gcActual.toFixed(2) + 'h' + gStr + '</span>';
             }
             const totBrk = safeNum(s.routeBreakMins, 0) + safeNum(s.gcBreakMins, 0);
-            if (totBrk > 0) {
-              metaHtml += '<span class="pill pill-amber mono">Break: ' + totBrk + 'm</span>';
-            }
-            if (info.emaPay > 0) {
-              metaHtml += '<span class="pill pill-teal mono">EMA: ' + fmtMoney(info.emaPay) + '</span>';
-            }
+            if (totBrk > 0) metaHtml += '<span class="pill pill-amber mono">Break: ' + totBrk + 'm</span>';
+            if (info.emaPay > 0) metaHtml += '<span class="pill pill-teal mono">EMA: ' + fmtMoney(info.emaPay) + '</span>';
           }
 
           return (
@@ -3200,7 +3509,7 @@
             (s.notes ? '<div class="card-sub" style="font-style:italic;">"' + escHtml(s.notes) + '"</div>' : '') +
             '<div class="history-actions">' +
             '<button type="button" class="btn btn-outline btn-sm hist-edit-btn" data-id="' + escHtml(s.id) + '">Edit</button>' +
-            '<button type="button" class="btn btn-soft-rose btn-sm hist-del-btn" data-id="' + escHtml(s.id) + '">Delete</button>' +
+            '<button type="button" class="btn btn-soft-crimson btn-sm hist-del-btn" data-id="' + escHtml(s.id) + '">Delete</button>' +
             '</div>' +
             '</div>'
           );
@@ -3213,77 +3522,100 @@
         document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.add('hidden'); });
         document.getElementById('tab-' + tab).classList.remove('hidden');
 
-        document.querySelectorAll('.desk-tab').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.tab === tab);
-        });
-        document.querySelectorAll('.mob-tab').forEach(function (b) {
-          b.classList.toggle('active', b.dataset.tab === tab);
-        });
+        document.querySelectorAll('.desk-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+        document.querySelectorAll('.mob-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
 
-        if (tab === 'dashboard') {
-          setTimeout(renderCanvasChart, 20);
-        }
+        if (tab === 'dashboard') setTimeout(renderCanvasChart, 20);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function updateTimeframeButtons() {
         document.querySelectorAll('.tf-btn').forEach(function (b) {
-          const act = b.dataset.tf === activeTimeframe;
-          b.className = 'btn btn-sm tf-btn ' + (act ? 'btn-teal' : 'btn-outline');
+          b.className = 'btn btn-sm tf-btn ' + (b.dataset.tf === activeTimeframe ? 'btn-teal' : 'btn-outline');
         });
       }
 
-      // -------------------- SAMPLE DATA & EXPORTS --------------------
-      function loadSampleWeek() {
-        const curSat = getWorkweekStart(toLocalDateStr(new Date()));
-        function addDays(base, n) {
-          const d = parseLocalDate(base);
-          d.setDate(d.getDate() + n);
-          return toLocalDateStr(d);
-        }
-
+      // -------------------- SAMPLE 2-WEEK PAY PERIOD & EXPORTS --------------------
+      function loadSamplePayPeriod() {
+        const ppStart = getCurrentPayPeriodBounds().start;
         upsertSavedRoute('Route 4', 'K', 8.60, 44.0);
         upsertSavedRoute('Route 2', 'J', 8.36, 52.0);
 
-        shifts = shifts.concat([
+        const sample = [
+          // Week 1 (>40 hrs OT week: 45.50 actual hrs -> 5.50 hrs 1.5x OT!)
           {
-            id: genId('shf'), date: addDays(curSat, 0), entryType: 'route',
+            id: genId('shf'), date: addDaysStr(ppStart, 0), entryType: 'route',
             routeName: 'Route 4', routeType: 'K', routeEntryMode: 'clock',
-            routeStartTime: '07:30', routeEndTime: '14:45', routeBreakMins: 0,
-            routeActualHours: 7.25, evalHours: 8.60,
+            routeStartTime: '07:00', routeEndTime: '16:30', routeBreakMins: 0,
+            routeActualHours: 9.50, evalHours: 8.60,
             gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
-            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: 'Smooth Saturday run',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: 'Heavy Saturday parcels',
           },
           {
-            id: genId('shf'), date: addDays(curSat, 2), entryType: 'both',
+            id: genId('shf'), date: addDaysStr(ppStart, 2), entryType: 'both',
             routeName: 'Route 2', routeType: 'J', routeEntryMode: 'clock',
-            routeStartTime: '07:30', routeEndTime: '15:30', routeBreakMins: 30,
-            routeActualHours: 7.50, evalHours: 8.36,
-            gcEntryMode: 'clock', gcStartTime: '15:30', gcEndTime: '17:00', gcBreakMins: 0, gcHours: 1.50, gcTask: 'Parcel Run Assist',
-            annualLeaveHours: 0, emaType: 'route_pov', miles: 52.0, customEma: 0, notes: 'Heavy Monday + GC parcel help',
+            routeStartTime: '07:00', routeEndTime: '16:00', routeBreakMins: 0,
+            routeActualHours: 9.00, evalHours: 8.36,
+            gcEntryMode: 'clock', gcStartTime: '16:00', gcEndTime: '18:00', gcBreakMins: 0, gcHours: 2.00, gcTask: 'Parcel Run Assist',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 52.0, customEma: 0, notes: 'Monday + 2h Green Card parcel assist',
           },
           {
-            id: genId('shf'), date: addDays(curSat, 3), entryType: 'greencard',
+            id: genId('shf'), date: addDaysStr(ppStart, 3), entryType: 'route',
+            routeName: 'Route 4', routeType: 'K', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '16:00', routeBreakMins: 0,
+            routeActualHours: 8.50, evalHours: 8.60,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: '',
+          },
+          {
+            id: genId('shf'), date: addDaysStr(ppStart, 4), entryType: 'route',
+            routeName: 'Route 4', routeType: 'K', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '16:00', routeBreakMins: 0,
+            routeActualHours: 8.50, evalHours: 8.60,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: '',
+          },
+          {
+            id: genId('shf'), date: addDaysStr(ppStart, 5), entryType: 'route',
+            routeName: 'Route 2', routeType: 'J', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '15:30', routeBreakMins: 0,
+            routeActualHours: 8.00, evalHours: 8.36,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 52.0, customEma: 0, notes: 'Pushed week 1 over 40 hrs',
+          },
+          // Week 2 (Evaluated mode + Green Card + Annual Leave day)
+          {
+            id: genId('shf'), date: addDaysStr(ppStart, 7), entryType: 'route',
+            routeName: 'Route 4', routeType: 'K', routeEntryMode: 'clock',
+            routeStartTime: '07:30', routeEndTime: '14:30', routeBreakMins: 0,
+            routeActualHours: 7.00, evalHours: 8.60,
+            gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            annualLeaveHours: 0, emaType: 'route_pov', miles: 44.0, customEma: 0, notes: 'Beat eval by 1.60 hrs',
+          },
+          {
+            id: genId('shf'), date: addDaysStr(ppStart, 9), entryType: 'greencard',
             routeName: 'Green Card (1234)', routeType: 'Hourly', routeEntryMode: 'clock',
             routeStartTime: '', routeEndTime: '', routeBreakMins: 0, routeActualHours: 0, evalHours: 0,
             gcEntryMode: 'clock', gcStartTime: '09:00', gcEndTime: '11:30', gcBreakMins: 0, gcHours: 2.50, gcTask: 'Aux Assist',
             annualLeaveHours: 0, emaType: 'aux_pov', miles: 18.0, customEma: 0, notes: 'Morning aux help',
           },
           {
-            id: genId('shf'), date: addDays(curSat, 4), entryType: 'leave',
+            id: genId('shf'), date: addDaysStr(ppStart, 10), entryType: 'leave',
             routeName: 'Annual Leave', routeType: 'Hourly', routeEntryMode: 'decimal',
             routeStartTime: '', routeEndTime: '', routeBreakMins: 0, routeActualHours: 0, evalHours: 0,
             gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
             annualLeaveHours: 8.60, emaType: 'none', miles: 0, customEma: 0, notes: 'Scheduled Annual Leave day (43K eval)',
           },
-        ]);
+        ];
 
+        shifts = shifts.concat(sample);
         saveShifts();
-        activeTimeframe = 'week';
+        auditSelectedStart = ppStart;
+        activeTimeframe = 'payperiod';
         updateTimeframeButtons();
         renderAll();
-        switchTab('dashboard');
-        showToast('Sample workweek + Green Card + Annual Leave loaded!', 'success');
+        switchTab('audit');
+        showToast('Sample 2-week Pay Period loaded — check the Audit tab!', 'success');
       }
 
       function triggerDownload(content, filename, mime) {
@@ -3303,8 +3635,7 @@
         return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       }
 
-      function exportCsv() {
-        const payData = computeAllWeeks();
+      function buildCsvForShifts(list, enrichedById, summaryRows) {
         const headers = [
           'Date', 'Workweek Start', 'Entry Type', 'Route Name', 'Badge',
           'Route Start', 'Route End', 'Route Break Mins', 'Route Actual Hrs', 'Route Eval Hrs',
@@ -3313,8 +3644,8 @@
           'Time Saved', 'EMA Type', 'Miles', 'EMA Pay', 'Est Route Wages', 'Est GC Pay', 'Est OT Pay', 'Est Gross Pay', 'Effective Hourly', 'Notes'
         ];
         const lines = [headers.map(csvCell).join(',')];
-        shifts.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (s) {
-          const info = payData.enrichedById[s.id];
+        list.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (s) {
+          const info = enrichedById[s.id];
           lines.push([
             s.date, info.weekStart, s.entryType, s.routeName, info.badge,
             s.routeStartTime || '', s.routeEndTime || '', safeNum(s.routeBreakMins, 0), info.routeActual.toFixed(2), info.routeEval.toFixed(2),
@@ -3324,47 +3655,64 @@
             info.routeWages.toFixed(2), info.gcPay.toFixed(2), info.otPay.toFixed(2), info.grossPay.toFixed(2), info.effectiveRate.toFixed(2), s.notes || ''
           ].map(csvCell).join(','));
         });
-        triggerDownload(lines.join('\n'), 'rural_route_tracker_' + toLocalDateStr(new Date()) + '.csv', 'text/csv;charset=utf-8;');
-        showToast('CSV exported!', 'success');
+        if (Array.isArray(summaryRows)) {
+          lines.push('');
+          summaryRows.forEach(function (r) { lines.push(r.map(csvCell).join(',')); });
+        }
+        return lines.join('\n');
+      }
+
+      function exportCsv() {
+        const payData = computeAllWeeks();
+        const csv = buildCsvForShifts(shifts, payData.enrichedById, null);
+        triggerDownload(csv, 'rural_route_tracker_' + toLocalDateStr(new Date()) + '.csv', 'text/csv;charset=utf-8;');
+        showToast('All shifts CSV exported!', 'success');
+      }
+
+      function exportAuditCsv() {
+        if (!lastAuditSnapshot) return;
+        const s = lastAuditSnapshot;
+        const summary = [
+          ['PAY PERIOD SUMMARY', formatPeriodLabel(s.ppStart)],
+          ['Week 1', 'Actual ' + s.wk1.totalActualHours.toFixed(2) + 'h', 'Reg/Eval ' + s.wk1.payableRegEvalHours.toFixed(2) + 'h', 'OT 1.5x ' + s.wk1.payableOtHours.toFixed(2) + 'h', 'AL ' + s.wk1.totalLeaveHours.toFixed(2) + 'h', 'EMA ' + fmtMoney(s.wk1.totalEmaPay), 'Gross ' + fmtMoney(s.wk1.weekGrossPay)],
+          ['Week 2', 'Actual ' + s.wk2.totalActualHours.toFixed(2) + 'h', 'Reg/Eval ' + s.wk2.payableRegEvalHours.toFixed(2) + 'h', 'OT 1.5x ' + s.wk2.payableOtHours.toFixed(2) + 'h', 'AL ' + s.wk2.totalLeaveHours.toFixed(2) + 'h', 'EMA ' + fmtMoney(s.wk2.totalEmaPay), 'Gross ' + fmtMoney(s.wk2.weekGrossPay)],
+          ['2-Week Combined', 'Reg/Eval ' + s.combReg.toFixed(2) + 'h', 'OT 1.5x ' + s.combOt.toFixed(2) + 'h', 'AL ' + s.combAl.toFixed(2) + 'h', 'EMA ' + fmtMoney(s.combEma), 'Gross ' + fmtMoney(s.combGross)],
+        ];
+        const csv = buildCsvForShifts(s.ppShifts, s.enrichedById, summary);
+        triggerDownload(csv, 'rural_route_audit_' + s.ppStart + '.csv', 'text/csv;charset=utf-8;');
+        showToast('Pay Period Audit CSV exported!', 'success');
       }
 
       function exportJson() {
-        const payload = { version: 2, exportedAt: new Date().toISOString(), settings: settings, savedRoutes: savedRoutes, shifts: shifts };
+        const payload = { version: 3, exportedAt: new Date().toISOString(), settings: settings, savedRoutes: savedRoutes, shifts: shifts };
         triggerDownload(JSON.stringify(payload, null, 2), 'rural_route_backup_' + toLocalDateStr(new Date()) + '.json', 'application/json');
         showToast('JSON backup exported!', 'success');
       }
 
       function populateSettingsForm() {
         document.getElementById('setRole').value = settings.role || 'RCA / PTF';
-        document.getElementById('setBaseRate').value = safeNum(settings.baseRate, 20.38);
+        document.getElementById('setBaseRate').value = safeNum(settings.baseRate, 22.40);
         document.getElementById('setPayPeriodAnchor').value = settings.payPeriodAnchor || DEFAULT_SETTINGS.payPeriodAnchor;
-        document.getElementById('setEmaMile').value = safeNum(settings.emaMileRate, 1.04);
-        document.getElementById('setEmaDailyMin').value = safeNum(settings.emaDailyMin, 41.60);
+        document.getElementById('setEmaMile').value = safeNum(settings.emaMileRate, 0.98);
+        document.getElementById('setEmaDailyMin').value = safeNum(settings.emaDailyMin, 39.20);
         document.getElementById('setEmaAuxMin').value = safeNum(settings.emaAuxHourlyMin, 11.00);
         document.getElementById('setDefaultBreak').value = Math.max(0, safeNum(settings.defaultBreakMins, 0));
       }
 
       // -------------------- EVENTS --------------------
       function bindEvents() {
-        // Navigation
         document.querySelectorAll('.desk-tab, .mob-tab').forEach(function (btn) {
           btn.addEventListener('click', function () { switchTab(btn.dataset.tab); });
         });
 
-        // Header buttons
         document.getElementById('headerPunchPill').addEventListener('click', function () { switchTab('dashboard'); });
         document.getElementById('btnThemeToggle').addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme');
-          applyTheme(cur === 'dark' ? 'light' : 'dark');
+          applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
         });
 
         // Install modal
-        document.getElementById('btnInstallApp').addEventListener('click', function () {
-          document.getElementById('installModal').classList.remove('hidden');
-        });
-        document.getElementById('btnCloseInstall').addEventListener('click', function () {
-          document.getElementById('installModal').classList.add('hidden');
-        });
+        document.getElementById('btnInstallApp').addEventListener('click', function () { document.getElementById('installModal').classList.remove('hidden'); });
+        document.getElementById('btnCloseInstall').addEventListener('click', function () { document.getElementById('installModal').classList.add('hidden'); });
         document.getElementById('installModal').addEventListener('click', function (e) {
           if (e.target.id === 'installModal') document.getElementById('installModal').classList.add('hidden');
         });
@@ -3384,23 +3732,22 @@
           if (fn) fn();
         });
 
-        // Punch Clock controls
+        // Punch Clock
         document.querySelectorAll('[data-clock-mode]').forEach(function (btn) {
           btn.addEventListener('click', function () { setClockModeUI(btn.dataset.clockMode); });
         });
-
         document.getElementById('punchRouteSelect').addEventListener('change', function (e) {
           const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
           if (found) document.getElementById('punchRouteNameInput').value = found.name;
         });
-
         document.getElementById('btnPunchIn').addEventListener('click', function () {
-          const selId = document.getElementById('punchRouteSelect').value;
-          const rName = document.getElementById('punchRouteNameInput').value.trim();
-          const gcTask = document.getElementById('punchGcTaskInput').value.trim();
-          punchIn(clockModeSelection, selId, rName, gcTask);
+          punchIn(
+            clockModeSelection,
+            document.getElementById('punchRouteSelect').value,
+            document.getElementById('punchRouteNameInput').value.trim(),
+            document.getElementById('punchGcTaskInput').value.trim()
+          );
         });
-
         document.getElementById('btnCancelActivePunch').addEventListener('click', function () {
           openConfirm('Cancel Active Punch?', 'This will discard the currently running timer without saving a shift.', function () {
             clockState = null;
@@ -3410,7 +3757,6 @@
             showToast('Active punch discarded.', '');
           });
         });
-
         document.getElementById('btnBreakPunchIn').addEventListener('click', function () {
           clockState = normalizeClockState(clockState);
           if (!clockState || clockState.onBreak) return;
@@ -3420,7 +3766,6 @@
           renderPunchClock();
           showToast('Break Punch In recorded — shift timer paused', '');
         });
-
         document.getElementById('btnBreakPunchOut').addEventListener('click', function () {
           clockState = normalizeClockState(clockState);
           if (!clockState || !clockState.onBreak) return;
@@ -3429,7 +3774,6 @@
           renderPunchClock();
           showToast('Break Punch Out recorded — shift timer resumed', 'success');
         });
-
         document.getElementById('btnSwitchToGc').addEventListener('click', function () {
           clockState = normalizeClockState(clockState);
           if (!clockState || clockState.mode === 'greencard') return;
@@ -3455,6 +3799,7 @@
             routeActualHours: netHrs,
             evalHours: matched ? safeNum(matched.evalHours, 8.60) : 8.60,
             gcEntryMode: 'clock', gcStartTime: '', gcEndTime: '', gcBreakMins: 0, gcHours: 0, gcTask: '',
+            breakLogs: Array.isArray(clockState.breaks) ? clockState.breaks.slice() : [],
             annualLeaveHours: 0,
             emaType: (matched && matched.defaultMiles > 0) ? 'route_pov' : 'none',
             miles: matched ? safeNum(matched.defaultMiles, 0) : 0,
@@ -3466,7 +3811,6 @@
           punchIn('greencard', '', '', 'Green Card (PS 1234)');
           showToast('Route saved! Green Card timer started.', 'success');
         });
-
         document.getElementById('btnPunchOut').addEventListener('click', punchOutToReview);
 
         // Review bar
@@ -3482,14 +3826,12 @@
             document.getElementById('reviewMilesInput').value = safeNum(found.defaultMiles, 0);
           }
         });
-
         document.getElementById('reviewNetHoursInput').addEventListener('input', function (e) {
           if (!pendingReview) return;
           const v = Math.max(0.01, round2(safeNum(e.target.value, 0.01)));
           pendingReview.netHours = v;
           document.getElementById('reviewNetHoursPill').textContent = 'Net: ' + v.toFixed(2) + ' hrs';
         });
-
         document.querySelectorAll('.review-break-btn').forEach(function (b) {
           b.addEventListener('click', function () {
             if (!pendingReview) return;
@@ -3497,16 +3839,13 @@
             renderReviewBar();
           });
         });
-
         document.getElementById('btnDiscardReview').addEventListener('click', function () {
           pendingReview = null;
           renderReviewBar();
           renderPunchClock();
           showToast('Punch review discarded.', '');
         });
-
         document.getElementById('btnSaveReviewNow').addEventListener('click', saveReviewImmediately);
-
         document.getElementById('btnEditReviewFull').addEventListener('click', function () {
           if (!pendingReview) return;
           const r = pendingReview;
@@ -3522,10 +3861,8 @@
             document.getElementById('gcEndTime').value = r.endTime;
             document.getElementById('gcBreakMins').value = r.breakMins;
             document.getElementById('gcTaskInput').value = document.getElementById('reviewGcTaskInput').value.trim() || r.gcTask;
-            const emaT = document.getElementById('reviewGcEmaType').value || 'none';
-            const emaM = safeNum(document.getElementById('reviewGcMilesInput').value, 0);
-            document.getElementById('shiftEmaType').value = emaT;
-            document.getElementById('shiftMiles').value = emaM;
+            document.getElementById('shiftEmaType').value = document.getElementById('reviewGcEmaType').value || 'none';
+            document.getElementById('shiftMiles').value = safeNum(document.getElementById('reviewGcMilesInput').value, 0);
           } else {
             setFormEntryType('route');
             setRouteTimeMode('clock');
@@ -3563,7 +3900,6 @@
         document.querySelectorAll('.gc-mode-btn').forEach(function (b) {
           b.addEventListener('click', function () { setGcTimeMode(b.dataset.mode); });
         });
-
         document.getElementById('quickRouteSelect').addEventListener('change', function (e) {
           const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
           if (found) {
@@ -3578,7 +3914,6 @@
             updateFormPreviews();
           }
         });
-
         document.getElementById('leaveRouteSelect').addEventListener('change', function (e) {
           const found = savedRoutes.find(function (r) { return r.id === e.target.value; });
           if (found) {
@@ -3586,28 +3921,15 @@
             updateFormPreviews();
           }
         });
-
         document.querySelectorAll('.leave-quick-btn').forEach(function (b) {
-          b.addEventListener('click', function () {
-            document.getElementById('annualLeaveHours').value = b.dataset.hrs;
-            updateFormPreviews();
-          });
+          b.addEventListener('click', function () { document.getElementById('annualLeaveHours').value = b.dataset.hrs; updateFormPreviews(); });
         });
-
         document.querySelectorAll('.rt-break-quick').forEach(function (b) {
-          b.addEventListener('click', function () {
-            document.getElementById('shiftBreakMins').value = b.dataset.mins;
-            updateFormPreviews();
-          });
+          b.addEventListener('click', function () { document.getElementById('shiftBreakMins').value = b.dataset.mins; updateFormPreviews(); });
         });
-
         document.querySelectorAll('.gc-break-quick').forEach(function (b) {
-          b.addEventListener('click', function () {
-            document.getElementById('gcBreakMins').value = b.dataset.mins;
-            updateFormPreviews();
-          });
+          b.addEventListener('click', function () { document.getElementById('gcBreakMins').value = b.dataset.mins; updateFormPreviews(); });
         });
-
         ['shiftRouteType', 'shiftEvalHours', 'shiftStartTime', 'shiftEndTime', 'shiftBreakMins', 'shiftActualDecimal',
           'gcStartTime', 'gcEndTime', 'gcBreakMins', 'gcDecimalHours', 'annualLeaveHours', 'shiftEmaType', 'shiftMiles', 'shiftCustomEma'
         ].forEach(function (id) {
@@ -3615,7 +3937,6 @@
           el.addEventListener('input', updateFormPreviews);
           el.addEventListener('change', updateFormPreviews);
         });
-
         document.getElementById('btnCancelEdit').addEventListener('click', resetShiftForm);
 
         document.getElementById('shiftForm').addEventListener('submit', function (e) {
@@ -3709,11 +4030,10 @@
           showToast(editId ? 'Shift updated!' : 'Shift saved!', 'success');
         });
 
-        // History filter & actions
+        // History
         document.getElementById('historyFilterSelect').addEventListener('change', function () {
           renderHistory(computeAllWeeks().enrichedById);
         });
-
         document.getElementById('historyList').addEventListener('click', function (e) {
           const editBtn = e.target.closest('.hist-edit-btn');
           if (editBtn) { loadShiftIntoForm(editBtn.dataset.id); return; }
@@ -3729,17 +4049,50 @@
           }
         });
 
+        // Audit & Dispute Tab Events
+        document.getElementById('btnAuditPrev').addEventListener('click', function () {
+          auditSelectedStart = addDaysStr(auditSelectedStart || getCurrentPayPeriodBounds().start, -14);
+          renderAuditTab(computeAllWeeks());
+        });
+        document.getElementById('btnAuditNext').addEventListener('click', function () {
+          auditSelectedStart = addDaysStr(auditSelectedStart || getCurrentPayPeriodBounds().start, 14);
+          renderAuditTab(computeAllWeeks());
+        });
+        document.getElementById('auditPeriodSelect').addEventListener('change', function (e) {
+          auditSelectedStart = e.target.value;
+          renderAuditTab(computeAllWeeks());
+        });
+        ['psRegHours', 'psOtHours', 'psAlHours', 'psEmaDollars'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updatePaystubDiscrepancy);
+        });
+        document.getElementById('btnClearPaystub').addEventListener('click', function () {
+          ['psRegHours', 'psOtHours', 'psAlHours', 'psEmaDollars'].forEach(function (id) {
+            document.getElementById(id).value = '';
+          });
+          updatePaystubDiscrepancy();
+        });
+        document.getElementById('auditNotesInput').addEventListener('input', function (e) {
+          try { localStorage.setItem(KEYS.AUDIT_NOTES, e.target.value); } catch (err) {}
+        });
+        document.getElementById('btnPrintAudit').addEventListener('click', function () { window.print(); });
+        document.getElementById('btnCopySteward').addEventListener('click', function () {
+          const ok = copyTextReliable(buildStewardSummaryText());
+          showToast(ok ? 'Steward summary copied to clipboard!' : 'Could not copy — try selecting text manually.', ok ? 'success' : 'error');
+        });
+        document.getElementById('btnExportAuditCsv').addEventListener('click', exportAuditCsv);
+
         // Settings Form
         document.getElementById('settingsForm').addEventListener('submit', function (e) {
           e.preventDefault();
           settings.role = document.getElementById('setRole').value.trim() || 'RCA / PTF';
-          settings.baseRate = Math.max(0, safeNum(document.getElementById('setBaseRate').value, 20.38));
+          settings.baseRate = Math.max(0, safeNum(document.getElementById('setBaseRate').value, 22.40));
           settings.payPeriodAnchor = document.getElementById('setPayPeriodAnchor').value || DEFAULT_SETTINGS.payPeriodAnchor;
-          settings.emaMileRate = Math.max(0, safeNum(document.getElementById('setEmaMile').value, 1.04));
-          settings.emaDailyMin = Math.max(0, safeNum(document.getElementById('setEmaDailyMin').value, 41.60));
+          settings.emaMileRate = Math.max(0, safeNum(document.getElementById('setEmaMile').value, 0.98));
+          settings.emaDailyMin = Math.max(0, safeNum(document.getElementById('setEmaDailyMin').value, 39.20));
           settings.emaAuxHourlyMin = Math.max(0, safeNum(document.getElementById('setEmaAuxMin').value, 11.00));
           settings.defaultBreakMins = Math.max(0, safeNum(document.getElementById('setDefaultBreak').value, 0));
           saveSettings();
+          auditSelectedStart = getCurrentPayPeriodBounds().start;
           updateFormPreviews();
           renderAll();
           showToast('Pay settings saved!', 'success');
@@ -3772,7 +4125,6 @@
           document.getElementById('btnCancelRouteEdit').classList.add('hidden');
           showToast('Saved route updated!', 'success');
         });
-
         document.getElementById('btnCancelRouteEdit').addEventListener('click', function () {
           document.getElementById('editSavedRouteId').value = '';
           document.getElementById('srName').value = '';
@@ -3780,7 +4132,6 @@
           document.getElementById('srMiles').value = '0';
           document.getElementById('btnCancelRouteEdit').classList.add('hidden');
         });
-
         document.getElementById('savedRoutesList').addEventListener('click', function (e) {
           const editBtn = e.target.closest('.sr-edit-btn');
           if (editBtn) {
@@ -3808,15 +4159,11 @@
         });
 
         // Data Tools
-        document.getElementById('btnLoadSample').addEventListener('click', loadSampleWeek);
-        document.getElementById('btnLoadSampleBanner').addEventListener('click', loadSampleWeek);
+        document.getElementById('btnLoadSample').addEventListener('click', loadSamplePayPeriod);
+        document.getElementById('btnLoadSampleBanner').addEventListener('click', loadSamplePayPeriod);
         document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
         document.getElementById('btnExportJson').addEventListener('click', exportJson);
-
-        document.getElementById('btnImportJson').addEventListener('click', function () {
-          document.getElementById('jsonImportInput').click();
-        });
-
+        document.getElementById('btnImportJson').addEventListener('click', function () { document.getElementById('jsonImportInput').click(); });
         document.getElementById('jsonImportInput').addEventListener('change', function (e) {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
@@ -3842,7 +4189,6 @@
           reader.readAsText(file);
           e.target.value = '';
         });
-
         document.getElementById('btnClearAll').addEventListener('click', function () {
           openConfirm('Clear All Data?', 'This will erase all logged shifts, saved routes, and active punch timer on this device.', function () {
             shifts = [];
